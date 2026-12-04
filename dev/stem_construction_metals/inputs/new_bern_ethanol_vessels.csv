@@ -1,0 +1,35 @@
+page,area,tag,label,count,shape,diameter_ft,height_ft,wall_mm,grade,trays
+70,Pretreatment,V-203,Chip preheater,1,pressure,4,15,10,316,0
+71,Pretreatment,M-201,Chip bin,1,flat,10,12,6,carbon,0
+71,Pretreatment,M-202,First-stage flash tank,1,pressure,8,10,10,316,0
+71,Pretreatment,M-203,Second-stage vacuum flash tank,1,pressure,8,10,10,316,0
+71,Pretreatment,M-204,Flash condensate tank,1,pressure,4,5,8,316,0
+71,Fermentation,A-301,Fermentation carbon dioxide scrubber,1,pressure,8,15,8,304,10
+74,Fermentation,M-302,Enzyme storage tank,1,flat,16,26,6,304,0
+74,Fermentation,M-305,Yeast starter tank,1,flat,2.5,4,4,304,0
+74,Fermentation,M-306,Yeast seed tanks,2,flat,5.5,9,5,304,0
+74,Fermentation,M-307,Yeast day tanks,3,flat,12,19,6,304,0
+74,Distillation,A-401,Beer column,1,pressure,11,52,12,304,30
+74,Distillation,A-402,Rectifying column,1,pressure,11,45,12,304,35
+74,Distillation,A-403,Washer column,1,pressure,3,6,6,304,0
+76,Distillation,M-401,Stillage flash tank,1,pressure,9,13,9,304,0
+76,Distillation,M-402,Fusel oil wash tank,1,flat,3.5,4.5,4,304,0
+76,Distillation,M-403,Fusel oil tank,1,flat,5,8,5,carbon,0
+77,Dehydration,M-404,Molecular sieve vessels,2,pressure,7,18,10,carbon,0
+77,Dehydration,M-405,Regeneration tank,1,flat,5,7,5,304,0
+77,Storage,O-401,Ethanol day tanks,2,flat,20,34,8,carbon,0
+77,Storage,O-402,Ethanol storage tank,1,flat,55,45,10,carbon,0
+77,Storage,O-403,Denaturant storage tank,1,flat,16,26,7,carbon,0
+78,Dewatering,M-501,Stillage holding tank,1,flat,15,20,6,304,0
+78,Dewatering,M-502,Recycle stillage tank,1,flat,8,13,5,304,0
+78,Dewatering,M-503,Waste liquid tank,1,flat,11,17,6,304,0
+80,Chemicals,O-601,Spent cleaning solution tank,1,flat,9,12,5,304,0
+80,Chemicals,O-602,Cleaning solution tank,1,flat,9,12,6,carbon,0
+81,Chemicals,O-603,Caustic tank,1,flat,10,13,6,carbon,0
+81,Chemicals,M-604,Nutrient mixing tanks,2,flat,5.5,9,5,304,0
+81,Chemicals,O-605,Steep liquor tank,1,flat,12,18,6,316,0
+81,Chemicals,O-606,Syrup tank,1,flat,12,18,6,carbon,0
+81,Chemicals,Q-607,Aqueous ammonia tank,1,flat,9,12,6,carbon,0
+81,Chemicals,O-608,Acid tank,1,flat,9,12,6,carbon,0
+81,Chemicals,M-609,Lime mixing tank,1,flat,8,8,6,carbon,0
+81,Chemicals,M-610,Lime storage silo,1,flat,10,15,6,carbon,0
