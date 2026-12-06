@@ -54,9 +54,13 @@ SCRIPTS = [
     "validate_wood_coproducts.py",
     "compare_heat_pump_inventories.py",
     "premise_compat.py",
+    "premise_external_inventories.py",
     "validate_stem_build.py",
     "audit_heat_pumps.py",
     "audit_pathways_package.py",
+    "audit_stem_electricity.py",
+    "audit_stem_energy_ratios.py",
+    "audit_stem_chp_package.py",
     "validate_package_coverage.py",
     "audit_gains_car_emissions.py",
     "audit_motor_magnet_package.py",
@@ -64,6 +68,12 @@ SCRIPTS = [
 PREMISE_ROOT = ROOT.parent / "premise"
 TESTED_RUN = ROOT / "dev/smoke_sps1_ei312_20260928/mapping_fixed_run"
 NOX_BASELINE = ROOT / "dev/reference_data/nox_baseline_2020"
+NOX_MATRICES = (
+    "A_matrix.csv",
+    "B_matrix.csv",
+    "A_matrix_index.csv",
+    "B_matrix_index.csv",
+)
 
 
 def now():
@@ -105,6 +115,13 @@ def prepare(output, batch_scenarios=None, premise_root=PREMISE_ROOT):
     ).strip()
     selection = ["--scenarios", *batch_scenarios] if batch_scenarios else []
     plan = build_plan(parse_args(["--output-dir", str(output), *selection]))
+    nox_provenance = NOX_BASELINE / "provenance.json"
+    nox_hashes = json.loads(nox_provenance.read_text())["sha256"]
+    for name in NOX_MATRICES:
+        if file_hash(NOX_BASELINE / name) != nox_hashes[name]:
+            raise ValueError(f"NOx reference checksum mismatch: {name}")
+    nox_hashes = {name: nox_hashes[name] for name in NOX_MATRICES}
+    nox_hashes["provenance.json"] = file_hash(nox_provenance)
     if any((output / name).exists() for name in ["inputs", "software", "packages"]):
         raise ValueError(
             "Incomplete batch setup already exists; inspect it before reusing this directory"
@@ -117,6 +134,11 @@ def prepare(output, batch_scenarios=None, premise_root=PREMISE_ROOT):
         destination = inputs / resource["path"]
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / resource["path"], destination)
+    if metal_requirements := plan.get("refined_metal_requirements"):
+        shutil.copy2(
+            metal_requirements["path"],
+            inputs / "configuration_file/refined_metal_inputs.yaml",
+        )
     software = output / "software"
     (software / "dev").mkdir(parents=True)
     for name in SCRIPTS:
@@ -139,14 +161,10 @@ def prepare(output, batch_scenarios=None, premise_root=PREMISE_ROOT):
     )
     baseline = inputs / "nox_baseline_2020"
     baseline.mkdir()
-    for name in [
-        "A_matrix.csv",
-        "B_matrix.csv",
-        "A_matrix_index.csv",
-        "B_matrix_index.csv",
-    ]:
-        path = NOX_BASELINE / name
-        shutil.copy2(path, baseline / path.name)
+    for name, expected in nox_hashes.items():
+        shutil.copy2(NOX_BASELINE / name, baseline / name)
+        if file_hash(baseline / name) != expected:
+            raise ValueError(f"NOx reference changed while freezing inputs: {name}")
     frozen_plan = build_plan(
         parse_args(
             [
@@ -171,6 +189,7 @@ def prepare(output, batch_scenarios=None, premise_root=PREMISE_ROOT):
         "python": sys.executable,
         "premise_commit": premise_commit,
         "premise_source": str(premise_root),
+        "nox_reference_sha256": nox_hashes,
         "motor_magnet_reference_sha256": file_hash(
             inputs / "motor_magnet_reference.json"
         ),
@@ -184,6 +203,15 @@ def prepare(output, batch_scenarios=None, premise_root=PREMISE_ROOT):
 
 
 def verify_completed(output, state):
+    if archive := state.get("plan", {}).get("clic_archive"):
+        if file_hash(archive["path"]) != archive["sha256"]:
+            raise ValueError("Frozen CLIC archive checksum mismatch")
+    if metal_requirements := state.get("plan", {}).get("refined_metal_requirements"):
+        if file_hash(metal_requirements["path"]) != metal_requirements["sha256"]:
+            raise ValueError("Frozen refined-metal inventory requirements changed")
+    for name, expected in state.get("nox_reference_sha256", {}).items():
+        if file_hash(output / "inputs/nox_baseline_2020" / name) != expected:
+            raise ValueError(f"Frozen NOx reference checksum mismatch: {name}")
     if (
         state.get("motor_magnet_reference_sha256")
         and file_hash(output / "inputs/motor_magnet_reference.json")
@@ -422,6 +450,10 @@ def run_batch(
             OPENBLAS_NUM_THREADS="1",
             MKL_NUM_THREADS="1",
         )
+        if archive := state["plan"].get("clic_archive"):
+            environment["SWEET_CLIC_ARCHIVE"] = archive["path"]
+        else:
+            environment.pop("SWEET_CLIC_ARCHIVE", None)
         while True:
             try:
                 scenario = pending.get_nowait()
@@ -535,6 +567,54 @@ def run_batch(
                 )
                 update(scenario, status="coverage")
                 execute("validate_package_coverage.py", [package], "coverage.log")
+                config = state["plan"]["resources"]["config"]["path"]
+                scenario_data = state["plan"]["resources"]["scenario_data"]["path"]
+                electricity_checks = package.with_suffix(".electricity_checks.csv")
+                execute(
+                    "audit_stem_electricity.py",
+                    [
+                        package,
+                        "--config",
+                        config,
+                        "--scenario-data",
+                        scenario_data,
+                        "--output",
+                        electricity_checks,
+                    ],
+                    "electricity_validation.log",
+                )
+                energy_ratios = package.with_suffix(".energy_ratios.csv")
+                execute(
+                    "audit_stem_energy_ratios.py",
+                    [
+                        package,
+                        "--config",
+                        config,
+                        "--scenario-data",
+                        scenario_data,
+                        "--fuel-specifications",
+                        output / "software/premise/iam_variables_mapping/fuels.yaml",
+                        "--output",
+                        energy_ratios,
+                    ],
+                    "energy_ratio_validation.log",
+                )
+                chp_ratios = package.with_suffix(".chp_ratios.csv")
+                execute(
+                    "audit_stem_chp_package.py",
+                    [
+                        package,
+                        "--config",
+                        config,
+                        "--scenario-data",
+                        scenario_data,
+                        "--fuel-specifications",
+                        output / "software/premise/iam_variables_mapping/fuels.yaml",
+                        "--output",
+                        chp_ratios,
+                    ],
+                    "chp_ratio_validation.log",
+                )
                 update(scenario, status="nox")
                 matrix_dir = (
                     TESTED_RUN / "pathways_temp" if reused else run / "pathways_temp"
@@ -581,9 +661,18 @@ def run_batch(
                     ".stationary_routing_validation.json",
                     ".motor_magnet_checks.csv",
                     ".motor_magnet_validation.json",
+                    ".electricity_checks.csv",
+                    ".energy_ratios.csv",
+                    ".chp_ratios.csv",
                 ]:
                     shutil.copy2(
                         package.with_suffix(suffix), destination.with_suffix(suffix)
+                    )
+                supplier_audit = package.with_suffix(".supplier_identities.json")
+                if supplier_audit.is_file():
+                    shutil.copy2(
+                        supplier_audit,
+                        destination.with_suffix(".supplier_identities.json"),
                     )
                 removed = (
                     prune_worker_checkpoints(output, cache) if prune_checkpoints else []

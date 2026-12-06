@@ -71,13 +71,11 @@ def test_all_chart_totals_match_validated_results(store):
         .value.sum()
         .sort_index()
     )
-    reference = (
-        pd.read_csv(
-            DEFAULT_RESULTS / "indicator_totals.csv", float_precision="round_trip"
-        )
-        .set_index(["scenario", "year", "impact_category"])
-        .value.sort_index()
-    )
+    totals = pd.read_csv(
+        DEFAULT_RESULTS / "indicator_totals.csv", float_precision="round_trip"
+    ).set_index(["scenario", "year", "impact_category"])
+    baseline = totals.index.get_level_values("scenario").str.endswith("_bas0")
+    reference = totals.loc[baseline, "value"].sort_index()
     assert list(actual.index) == list(reference.index)
     assert len(actual) == len(store.scenarios) * len(store.years) * len(
         store.indicators

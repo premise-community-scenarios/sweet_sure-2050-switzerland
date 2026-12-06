@@ -11,6 +11,9 @@ import numpy as np
 import pandas as pd
 import yaml
 
+# Ignore floating-point cancellation residue below 31.7 microwatts (annualized).
+ACTIVE_DEMAND_THRESHOLD_PJ_PER_YEAR = 1e-12
+
 
 def reachable_activities(matrix, roots):
     """Conservative reachability, including signed inputs and substitution."""
@@ -37,6 +40,7 @@ def audit(package):
     evidence = json.loads(package.with_suffix(".vehicle_energy.json").read_text())
     records = []
     inactive_routes = []
+    subthreshold_demands = []
     emissions_checks = routing_checks = transport_endpoint_checks = 0
     with ZipFile(package) as archive:
         mapping = yaml.safe_load(archive.read("mapping/mapping.yaml"))
@@ -52,9 +56,22 @@ def audit(package):
             )
             active_roots = []
             selected = demand[demand.year.eq(year) & demand.region.eq("CH")]
-            for row in selected[
+            final_energy = selected[
                 selected.variables.str.startswith("EXT - 0 - FE_")
                 & selected.value.gt(0)
+            ]
+            subthreshold_demands.extend(
+                {
+                    "year": year,
+                    "variable": row.variables,
+                    "value_pj_per_year": float(row.value),
+                }
+                for row in final_energy[
+                    final_energy.value.le(ACTIVE_DEMAND_THRESHOLD_PJ_PER_YEAR)
+                ].itertuples()
+            )
+            for row in final_energy[
+                final_energy.value.gt(ACTIVE_DEMAND_THRESHOLD_PJ_PER_YEAR)
             ].to_dict("records"):
                 assert row["unit"] == "PJ/yr."
                 for dataset in mapping[row["variables"]]["dataset"]:
@@ -295,6 +312,8 @@ def audit(package):
         "Swiss transport endpoints": transport_endpoint_checks,
         "wrappers": frame.wrapper.nunique(),
         "inactive non-SPS routes": inactive_routes,
+        "active demand threshold (PJ/yr)": ACTIVE_DEMAND_THRESHOLD_PJ_PER_YEAR,
+        "subthreshold positive demands": subthreshold_demands,
         "years": sorted(frame.year.unique().tolist()),
     }
     package.with_suffix(".vehicle_validation.json").write_text(

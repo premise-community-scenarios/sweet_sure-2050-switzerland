@@ -1,0 +1,555 @@
+# Intervals describe service age. Treatment uses the separate end-of-life calendar.
+# Provider selectors are [name, location, reference product, amount per event].
+# A blank amount means the quantity or use of the candidate is still open.
+cases:
+  - id: pv_inverter
+    equipment: 'pv_(utility|commercial|domestic)'
+    task: Replace inverter set
+    frequency: 15 years, once at age 15
+    basis: IEA PVPS T12-33:2026 §2.2.2, Table 47 and Appendix X
+    status: linked_lifetime_purchase
+    note: Transfer the second inverter set from construction before adding a dated purchase.
+    by_equipment:
+      pv_utility:
+        providers: [['inverter production, 100 kw, average', GLO, 'inverter, 100 kw, average', 75]]
+      pv_commercial:
+        providers: [['inverter production, 100 kw, average', GLO, 'inverter, 100 kw, average', 2]]
+      pv_domestic:
+        providers: [['inverter production, 10 kw, average', GLO, 'inverter, 10 kw, average', 1]]
+  - id: pv_modules
+    equipment: 'pv_(utility|commercial|domestic)'
+    task: Replace prematurely failed modules
+    frequency: 2% lifetime replacement spread over ages 1–15 using the existing early-loss profile
+    basis: Jungbluth et al. (2012) §12.6 and IRENA/IEA-PVPS (2016) Table 4
+    status: quantity_or_boundary_open
+    note: Match the original panel technology. Verify whether purchase coefficients already include replacement and scale replacement mass to panel area. Installation damage remains in construction.
+    providers:
+      - ['market for photovoltaic panel, single-crystalline silicon, bifacial, topcon', RER, 'photovoltaic panel, single-crystalline silicon, bifacial, topcon']
+      - ['market for photovoltaic panel, single-crystalline silicon, monofacial', RER, 'photovoltaic panel, single-crystalline silicon, monofacial']
+    quantity_from:
+      path: ['@provider']
+  - id: pem_electrolyzer_stack
+    equipment: pem_initial
+    task: Replace PEM electrolyzer stack
+    frequency: '45,000 operating hours (ages 6, 12 and 17 at the source''s 8,000 hours/year)'
+    basis: Sacchi and Bauer (2024) Table 9
+    status: first_fit_reusable
+    note: One stack per swap. Reconcile the lifetime stack purchases in the hydrogen supply inventory with separate cohort accounting.
+    providers: [['electrolyzer production, 1MWe, PEM, stack', RER, 'electrolyzer, 1MWe, PEM, Stack', 1]]
+  - id: soec_electrolyzer_stack
+    equipment: soec_initial
+    task: Replace solid-oxide electrolyzer stack
+    frequency: '20,000 operating hours (ages 3, 5, 8, 10, 13, 15 and 18 at the source''s 8,000 hours/year)'
+    basis: Sacchi and Bauer (2024) Table 9
+    status: first_fit_reusable
+    note: One stack per swap. Reconcile the lifetime stack purchases in the hydrogen supply inventory with separate cohort accounting.
+    providers: [['electrolyzer production, 1MWe, SOEC, stack', RER, 'electrolyzer, 1MWe, SOEC, Stack', 1]]
+  - id: electrolyzer_drives
+    equipment: '(pem|soec)_initial'
+    task: Replace motor-drive set
+    frequency: 10 years, once at age 10
+    basis: 'Sacchi and Bauer (2024) Table 9 and the linked CLIC drive treatment kit'
+    status: first_fit_reusable
+    note: The approved first-fit construction contains one set. Check for lifetime-equivalent drives in supply inventories used alongside cohorts.
+    by_equipment:
+      pem_initial:
+        providers: [['motor drive production, industrial, 75 kw', GLO, 'motor drive, industrial, 75 kW', 1]]
+      soec_initial:
+        providers:
+          - ['motor drive production, industrial, 15 kw', GLO, 'motor drive, industrial, 15 kW', 5]
+          - ['motor drive production, industrial, 1.1 kw', GLO, 'motor drive, industrial, 1.1 kW', 1]
+  - id: large_sofc_stack
+    equipment: 'gas_fuel_cell_(district|industry)'
+    task: Replace 125 kWe SOFC stack
+    frequency: '48,000 operating hours (age 6 at 8,000 hours/year)'
+    basis: Ecoinvent stack and system metadata and the approved retirement mapping
+    status: first_fit_reusable
+    note: One matching installed stack per swap. Reconcile purchases bundled into electricity operation and keep the inverter and standalone system outside the stack recipe.
+    providers:
+      - ['fuel cell production, stack solid oxide, 125kW electrical, future', CH, 'fuel cell, stack solid oxide, 125kW electrical, future', 1]
+  - id: large_sofc_guard
+    equipment: 'gas_fuel_cell_(district|industry)'
+    task: Replace SOFC sulfur guard
+    frequency: Annual engineering proxy
+    basis: Ecoinvent gas conditioning inventory and the approved retirement mapping
+    status: quantity_or_boundary_open
+    note: The retirement recipe records waste as elemental zinc. A mass and composition for a fresh guard or an allocated operating purchase still need confirmation.
+  - id: small_sofc_stack
+    equipment: gas_fuel_cell_micro_chp
+    task: Replace micro-CHP SOFC stack
+    frequency: '20,000 equivalent full-load hours, timed using STEM utilization'
+    basis: Staffell, Ingram and Kendall (2012) Table 1 and §5.2
+    status: first_fit_ledger
+    note: Use only the stack rows for one 1 kWe system. Keep process materials, energy and factory waste in replacement manufacture.
+    ledger: [services_sofc/source_ledger.tsv, '^Stack, Table 14$', '.*']
+  - id: small_sofc_media
+    equipment: gas_fuel_cell_micro_chp
+    task: Replace desulphurizer and reforming media
+    frequency: Two years for desulphurizer, five years for reforming catalyst
+    basis: Engineering proxies in the approved micro-SOFC retirement recipe
+    status: first_fit_ledger
+    note: Confirm replacement charge and operating inventory accounting before using the material proxy for production.
+    ledger: [services_sofc/source_ledger.tsv, '^Fuel processor, Table 5$', '(?i)catalyst|zinc oxide|guard']
+  - id: service_pem_stack
+    equipment: hydrogen_fuel_cell_services
+    task: Replace stationary PEM stack
+    frequency: '40,000 equivalent full-load hours, timed using STEM utilization'
+    basis: Wei et al. Table 2.1 for stationary CHP, as used in the retirement schedule
+    status: first_fit_reusable
+    note: One stack per 1 kWe system. The original system inventory allocates stack purchases for a different duty. Use its stack-only activity and reconcile the operating purchases before adding events.
+    providers:
+      - ['fuel cell stack production, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell stack, 1 kWe, proton exchange membrane (PEM)', 1]
+  - id: district_pem_stack
+    equipment: hydrogen_fuel_cell_district
+    task: Replace stationary district PEM stack
+    frequency: '40,000 equivalent full-load hours, timed using STEM utilization'
+    basis: Wei et al. Table 2.1 for stationary CHP and HTWOL manufacturing ledger
+    status: first_fit_ledger
+    note: One complete Stack-stage vector per installed replacement. Keep the auxiliaries and housing in first construction.
+    ledger: [district_hydrogen_pem/source_ledger.tsv, '^Stack$', '.*']
+  - id: industrial_pem_stack
+    equipment: hydrogen_fuel_cell_industry
+    task: Replace stationary industrial PEM stack
+    frequency: '40,000 equivalent full-load hours, timed using STEM utilization'
+    basis: Wei et al. Table 2.1 for stationary CHP and HTWOL manufacturing ledger
+    status: first_fit_ledger
+    note: One complete Stack-stage vector per installed replacement. Keep the auxiliaries and housing in first construction.
+    ledger: [industrial_hydrogen_pem/source_ledger.tsv, '^Stack$', '.*']
+  - id: chp_catalyst
+    equipment: gas_chp_small
+    task: Replace catalytic converter
+    frequency: '20,000 operating hours (ages 5, 10, 15 and 20 at 4,000 hours/year)'
+    basis: Heck (2007) §4.3.4 and Tables 4.9 and 4.49
+    status: linked_lifetime_purchase
+    note: One full converter per swap for the 160 kWe design, including a new housing. The 1 MWe reference is catalyst-free.
+    providers:
+      - ['market for catalytic converter, three-way, 19.1l', GLO, 'catalytic converter, three-way, 19.1l', 1]
+  - id: chp_overhaul
+    equipment: 'gas_chp(_small)?'
+    task: Overhaul engine and generator and replace worn heat-exchanger parts
+    frequency: '80,000 operating hours (age 20 at the study''s 4,000 hours/year)'
+    basis: Heck (2007) §4.5, Tables 4.30, 4.32, 4.43 and 4.49
+    status: quantity_or_boundary_open
+    note: The source bundles machinery equivalents and a lifetime maintenance module. Separate actual replacement parts and labor from the bulk proxy before adding a distinct purchase.
+  - id: caes_turbine
+    equipment: caes
+    task: Replace 80 MW gas turbine package
+    frequency: 30 years under the source design
+    basis: Linked turbine purchase and ecoinvent CAES construction lifetime and equipment metadata
+    status: linked_lifetime_purchase
+    note: The 100-year storage parent buys 3.333 turbine equivalents. Reconcile the prorated source coefficient with a full discrete purchase at age 90 before using that event.
+    providers:
+      - ['market for gas turbine, 80MW, for compressed air energy storage', GLO, 'gas turbine, 80MW, for compressed air energy storage', 1]
+  - id: geothermal_pump
+    equipment: geothermal
+    task: Replace deep-well pumps and related tubing
+    frequency: 5 years (ages 5, 10, 15, 20 and 25)
+    basis: TA-SWISS, Tables 15, 16, 21 and 22
+    status: material_proxy
+    note: The CH geothermal parent uses 223,132 kg of low-alloy steel as its entire lifetime pump and tubing production proxy, divided over six sets. Actual pump manufacture and installation remain open.
+    providers:
+      - ['market for steel, low-alloyed', NEU, 'steel, low-alloyed', 37188.666666666664]
+  - id: geothermal_wells
+    equipment: geothermal
+    task: Drill replacement well triplet
+    frequency: 20 years, once at age 20
+    basis: TA-SWISS, Tables 15, 16, 21 and 22
+    status: linked_lifetime_purchase
+    note: 15,000 m per triplet. Reconcile two sets in original construction and check whether stimulation and completion are separate purchases.
+    providers:
+      - ['deep well drilling, for deep geothermal power', CH, 'deep well, drilled, for geothermal power', 15000]
+  - id: hydro_machinery
+    equipment: 'reservoir|river'
+    task: Replace turbine and generator machinery
+    frequency: 80 years for reservoir designs and 40 years for run-of-river designs
+    basis: Bauer and Bolliger (2007), Table 2.3 and the ecoinvent hydropower infrastructure
+    status: quantity_or_boundary_open
+    note: The source supports machinery-equivalent steel. It leaves a complete replacement procurement vector, generator copper and works open.
+  - id: pumped_machinery
+    equipment: pumped
+    task: Replace rotating pump-turbine and motor-generator components
+    frequency: 40 years, once at age 40
+    basis: Approved pumped-hydro retirement recipe and Nant de Drance first-fit ledger
+    status: first_fit_ledger
+    note: Use only the replacing components. Exclude the fixed spiral casing and civil works.
+    ledger: [nant_de_drance/source_ledger.tsv, '^(Mechanical|Electrical)$', '^(Pump-turbine remaining machinery|Motor-generator)']
+  - id: pumped_cable
+    equipment: pumped
+    task: Replace dedicated power cable
+    frequency: 40 years, once at age 40
+    basis: Approved pumped-hydro retirement recipe and Nant de Drance first-fit ledger
+    status: first_fit_ledger
+    note: One installed cable set across the reference facility. Check installation work separately.
+    ledger: [nant_de_drance/source_ledger.tsv, '^Electrical dedicated cable$', '.*']
+  - id: pumped_transformer
+    equipment: pumped
+    task: Replace transformers and first mineral-oil fill
+    frequency: 35 years (ages 35 and 70)
+    basis: Approved pumped-hydro retirement recipe and Nant de Drance first-fit ledger
+    status: first_fit_ledger
+    note: The second purchase has residual service beyond the modelled plant life. Use a whole replacement if installed and document treatment boundary.
+    ledger: [nant_de_drance/source_ledger.tsv, '^Electrical transformer$', '.*']
+  - id: pumped_breaker
+    equipment: pumped
+    task: Replace generator breaker
+    frequency: First replacement at age 40
+    basis: Approved pumped-hydro retirement recipe and Nant de Drance first-fit ledger
+    status: first_fit_ledger
+    note: The second breaker specification may change. Use original technology only as a scenario proxy, including its measured initial fill if applicable.
+    ledger: [nant_de_drance/source_ledger.tsv, '^Electrical generator breaker$', '.*']
+  - id: solar_heat_pump
+    equipment: 'solar_(space|water|large)'
+    task: Replace circulation pump
+    frequency: 10 years (ages 10 and 20)
+    basis: Jungbluth (2007) Tables 5.3, 5.6, 5.9, 5.10 and 5.13
+    status: linked_lifetime_purchase
+    note: The source has 3.12, 2.5 and 5 lifetime pump equivalents for space, water and large systems respectively. Its 40% split per service event is a prorated quantity including the subcomponents. Check whole-set counts if used for discrete purchases.
+    providers: [['pump production, 40W', CH, 'pump, 40W']]
+    quantity_from:
+      path: ['@provider']
+      event_factor: 0.4
+  - id: solar_heat_fluid
+    equipment: 'solar_(space|water|large)'
+    task: Change heat-transfer fluid
+    frequency: 10 years (ages 10 and 20)
+    basis: Jungbluth (2007) Tables 5.3, 5.6, 5.9, 5.10 and 5.13
+    status: quantity_or_boundary_open
+    note: Propylene glycol is a verified original material. Verify joint collector and system charge and mixture concentrations before calculating a new fill.
+    providers: [['market for propylene glycol, liquid', RER, 'propylene glycol, liquid']]
+    quantity_from:
+      path: ['@provider']
+  - id: pellet_silo
+    equipment: pellets_factory
+    task: Replace plastic storage silos
+    frequency: 25 years, once at age 25
+    basis: Jungbluth et al. (2007) Table 12.22 and approved retirement allocation
+    status: linked_lifetime_purchase
+    note: Replace one 6,000 m³ set. Reconcile the original lifetime purchase of 12,000 m³ and the separate civil foundation boundary.
+    providers: [['market for tower silo, plastic', GLO, 'tower silo, plastic', 6000]]
+  - id: pellet_machinery
+    equipment: pellets_factory
+    task: Replace pellet-factory machinery
+    frequency: 20 years (ages 20 and 40)
+    basis: Jungbluth et al. (2007) Table 12.22
+    status: quantity_or_boundary_open
+    note: The original proxy has 2.5 machinery equivalents. It supports bulk material quantities, leaving a separate installation and machinery procurement inventory open.
+  - id: tires
+    equipment: 'lorry production, .*|passenger bus, .*|diesel_hybrid_(lorry|bus|coach)_.*'
+    task: Replace heavy-road-vehicle tyres
+    frequency: 2 years for lorries, 3 years for buses and coaches
+    basis: EU ecodesign tyre lifetime Table 5-17, CLIC annual distance and approved retirement proxy
+    status: material_proxy
+    note: The two nonmetal inputs of the matching first-fit tyre and wheel assembly give the pre-wear tyre-only material proxy. Reconcile rubber in each lifetime maintenance module. Tyre-specific forming and fitting are open.
+    providers:
+      - ['market for synthetic rubber', GLO, synthetic rubber]
+      - ['market for acrylonitrile', GLO, acrylonitrile]
+    quantity_from:
+      path: ['tires and wheels, for lorry', '@provider']
+      event_factor: 1
+  - id: lorry_starter
+    equipment: 'lorry production, (diesel|compressed gas), .*'
+    task: Replace starter battery
+    frequency: 5 years (ages 5 and 10 for 3.5 t, age 5 for 26 t)
+    basis: CLIC lorry construction and carculator_truck starter battery service life
+    status: linked_lifetime_purchase
+    note: One full 16 kg pack per swap. Remove the prorated lifetime purchase from the original accounting boundary before charging discrete replacements.
+    providers: [['lead acid battery, for lorry', RER, 'lead acid battery, for lorry', 16]]
+  - id: bus_starter
+    equipment: 'passenger bus, diesel, .*|diesel_hybrid_(bus|coach)_(maxi|mega)'
+    task: Replace bus starter batteries
+    frequency: 5 years (ages 5 and 10)
+    basis: Full-size diesel bus and coach engineering proxy in the approved retirement mapping
+    status: quantity_or_boundary_open
+    note: The 115 kg pair is a screening estimate. The lorry battery is a candidate by mass. A verified bus battery supply and evidence of inclusion in existing service remain open.
+    providers: [['lead acid battery, for lorry', RER, 'lead acid battery, for lorry']]
+  - id: combustion_oil
+    equipment: 'lorry production, (diesel|compressed gas), .*|passenger bus, diesel, .*'
+    task: Change engine lubricant
+    frequency: Annual service proxy, with final drain handled at retirement
+    basis: CLIC and ecoinvent lifetime maintenance modules, with the approved used-oil fate allocation
+    status: quantity_or_boundary_open
+    note: Read gross lubricant input from the design-specific lifetime service module. Amounts in the retirement recipes describe collected spent oil and must not be used as fresh lubricant purchases.
+    providers: [['market for lubricating oil', RER, 'lubricating oil']]
+  - id: bus_fuel_cell_stack
+    equipment: 'passenger bus, fuel cell electric, .*'
+    task: Replace PEM traction stack
+    frequency: '3,800 operating hours at a 20,000-hour bus design duty (ages 3, 6, 8 and 11)'
+    basis: Linked CLIC 1 kWe stack and system assembly with a 14-year reference vehicle
+    status: linked_lifetime_purchase
+    note: Use the kWe per bus from the 1 kWe system link. The CLIC system already buys 5.263 lifetime stack equivalents per reference kWe. Reconcile four full swaps and residual lifetime service before charging discrete purchases.
+    providers:
+      - ['fuel cell stack production, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell stack, 1 kWe, proton exchange membrane (PEM)']
+    quantity_from:
+      path: ['fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)']
+      event_factor: 1
+  - id: car_lorry_fuel_cell_stack
+    equipment: '(passenger car|lorry production), fuel cell electric, .*'
+    task: Assess a potential PEM traction stack replacement
+    frequency: Open. The approved CLIC vehicle buys one design-scaled stack without a replacement interval.
+    basis: CLIC vehicle construction and approved passenger and lorry PEM treatment recipes
+    status: quantity_or_boundary_open
+    note: The verified original stack rating gives a quantity if evidence supports a replacement. Use the duty of the relevant vehicle class.
+    providers:
+      - ['fuel cell stack production, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell stack, 1 kWe, proton exchange membrane (PEM)']
+    quantity_from:
+      path: ['@provider']
+  - id: road_nmc_battery
+    equipment: 'passenger car, (battery electric|fuel cell electric|plugin gasoline hybrid), .*|lorry production, (battery electric|fuel cell electric), .*'
+    task: Assess replacement of the NMC622 traction or buffer battery
+    frequency: Open. Match battery life to the projected duty, degradation and service threshold.
+    basis: CLIC vehicle first-fit battery inputs and approved battery treatment
+    status: quantity_or_boundary_open
+    note: The original quantity illustrates a like-for-like replacement. Match pack versus module scope and confirm the replacement frequency separately.
+    providers: [['market for battery, Li-ion, NMC622, rechargeable', GLO, 'battery, Li-ion, NMC622, rechargeable']]
+    quantity_from:
+      path: ['@provider']
+  - id: standard_car_service
+    equipment: 'passenger car, (diesel|gasoline|compressed gas|plugin gasoline hybrid), .*|(gasoline|diesel)_(mild_)?hybrid_.*'
+    task: Routine service and wear parts
+    frequency: Lifetime service bundle. Visit and part intervals open.
+    basis: Ecoinvent passenger car maintenance module
+    status: lifetime_proxy
+    note: Confirm size, mileage, powertrain and overlap with operational servicing before use. The generic module may include parts already counted as replacements.
+    providers: [['maintenance, passenger car', RER, 'passenger car maintenance']]
+  - id: electric_car_service
+    equipment: 'passenger car, (battery electric|fuel cell electric), .*'
+    task: Routine service and wear parts
+    frequency: Lifetime service bundle. Visit and part intervals open.
+    basis: Ecoinvent electric car maintenance module
+    status: lifetime_proxy
+    note: Use as a service proxy only. The module excludes traction battery service. Fuel-cell vehicles need a separate stack and hydrogen-system check.
+    providers:
+      - ['maintenance, passenger car, electric, without battery', GLO, 'maintenance, passenger car, electric, without battery']
+  - id: van_service
+    equipment: 'light commercial vehicle production'
+    task: Routine service and wear parts
+    frequency: Lifetime service bundle. Visit and part intervals open.
+    basis: Ecoinvent light commercial vehicle maintenance module
+    status: lifetime_proxy
+    note: Verify mileage, powertrain representation and which existing operation inventory includes the lifetime amount.
+    providers: [['maintenance, light commercial vehicle', RER, 'maintenance, light commercial vehicle']]
+  - id: wind_condition_based
+    equipment: wind
+    task: Inspect and service drivetrain, blades, yaw and pitch systems
+    frequency: Service plan and condition-based replacement. Fleet-specific rates open.
+    basis: PNNL on-site wind turbine O&M guidance and ecoinvent plant boundary
+    status: interval_and_inventory_open
+    note: Obtain the design's task plan, failure rates, spare part inventory and crane or transport requirements before estimating replacement.
+  - id: stationary_storage
+    equipment: 'battery_.*_lfp'
+    task: Inspect power conversion and cooling, and assess cell augmentation
+    frequency: Duty-cycle and state-of-health dependent
+    basis: NREL ATB battery storage and the approved LFP first-fit design
+    status: interval_and_inventory_open
+    note: Model pack or module replacement from degradation and capacity commitments. Treat the plant lifetime as final retirement and keep augmentation distinct from first construction.
+  - id: stirling_burner
+    equipment: wood_chp_small
+    task: Replace sacrificial burner ceramic and metal parts
+    frequency: Annual source assumption
+    basis: Primas, Tables 6.8–6.10, wood pellet micro-CHP
+    status: quantity_or_boundary_open
+    note: Source indicates 0.525 kg ceramic and about 3.5 kg metal per service. Verify the operating exchange and component grades before adding a manufacturing recipe.
+  - id: ptl_diesel_media
+    equipment: ptl_diesel
+    task: Replace RWGS catalyst and sorbent beds
+    frequency: 4 years (ages 4, 8, 12 and 16)
+    basis: Approved PtL diesel mass balance and NREL catalyst service assumption
+    status: first_fit_reusable
+    note: Use the first-charge quantities in initial_build_demands.csv, which already removes the lifetime factor. Use one like-for-like charge for each replacement.
+    providers:
+      - [RWGS catalyst, RER, RWGS catalyst]
+      - ['market for zeolite, powder', GLO, 'zeolite, powder']
+    use_first_fit_amount: true
+  - id: ptl_methanol_media
+    equipment: ptl_gasoline
+    task: Replace methanol synthesis catalyst
+    frequency: 4 years (ages 4, 8, 12 and 16)
+    basis: NREL catalyst service Table 22 and the PtL gasoline first-build source ledger
+    status: first_fit_ledger
+    note: Use the existing supported oxide input mix for one charge. Finished catalyst preparation is outside the constituent estimate.
+    ledger: [ptl_gasoline/source_ledger.tsv, '^First charge$', 'in the methanol catalyst']
+  - id: ptl_gasoline_media
+    equipment: ptl_gasoline
+    task: Renew methanol-to-gasoline ZSM-5
+    frequency: Annual
+    basis: NREL catalyst service Table 22 and the PtL gasoline first-build source ledger
+    status: first_fit_ledger
+    note: Generic powdered zeolite is a screening proxy for the grade and excludes loading service.
+    ledger: [ptl_gasoline/source_ledger.tsv, '^First charge$', 'First MTG zeolite charge']
+  - id: poplar_catalysts
+    equipment: poplar_ft_diesel
+    task: Replace autothermal reformer, Fischer–Tropsch and hydrocracking catalysts
+    frequency: 3 years for all three beds
+    basis: Nikiski demonstration, Argonne bioprocessing catalyst proxy and mapped first-charge ledger
+    status: first_fit_ledger
+    note: Three separate charges use the listed first-fit inputs and allocation factors. Finished catalyst fabrication and actual replacement labor remain open.
+    ledger: [poplar_ft_diesel/source_ledger.tsv, '^Initial media$', 'autothermal reformer charge|first FT catalyst charge|First wax hydrocracking catalyst charge']
+  - id: poplar_guard
+    equipment: poplar_ft_diesel
+    task: Replace zinc-oxide guard bed
+    frequency: 2 years
+    basis: Approved fuel media timing and poplar first-fit ledger
+    status: first_fit_ledger
+    note: Screen one full original dry guard charge at each renewal.
+    ledger: [poplar_ft_diesel/source_ledger.tsv, '^Initial media$', '^First zinc oxide charge$']
+  - id: poplar_refractory
+    equipment: poplar_ft_diesel
+    task: Reline gasifier
+    frequency: 10 years
+    basis: DOE non-slagging gasifier assessment and approved proxy
+    status: first_fit_ledger
+    note: Reuse the original refractory composition and installed mass as the replacement material estimate. Site installation is open.
+    ledger: [poplar_ft_diesel/source_ledger.tsv, '^Gasification$', '^Gasifier refractory lining$']
+  - id: gaya_media
+    equipment: gaya_waste_gasification
+    task: Replace nickel catalyst and zinc-oxide guard
+    frequency: 2 years, screening interval for both beds
+    basis: GAYA permit and approved fuel media timing
+    status: first_fit_ledger
+    note: Keep the nickel and alumina together as a catalyst charge, and the zinc guard separate. Finished catalyst manufacturing remains open.
+    ledger: [gaya_waste_gasification/source_ledger.tsv, '^Initial media$', 'first catalyst bed|First zinc-oxide guard charge']
+  - id: gaya_refractory
+    equipment: gaya_waste_gasification
+    task: Reline gasifier
+    frequency: 10 years
+    basis: DOE non-slagging gasifier assessment and GAYA first-fit ledger
+    status: first_fit_ledger
+    note: Applies to the gasifier lining. Separate char-combustor lining and actual installation work remain open.
+    ledger: [gaya_waste_gasification/source_ledger.tsv, '^Gasification$', '^Gasifier lining$']
+  - id: methanation_media
+    equipment: methanation
+    task: Replace nickel polishing pellets
+    frequency: 2 years, screening interval
+    basis: Falkenhagen construction ledger and approved fuel media timing
+    status: first_fit_ledger
+    note: Use one like-for-like pellet charge. Keep the separate honeycomb coating out of this schedule.
+    ledger: [falkenhagen_methanation/source_ledger.tsv, '^Initial catalyst$', '^Initial polishing catalyst pellets$']
+  - id: ethanol_dryer
+    equipment: ethanol
+    task: Renew molecular-sieve dryer beds
+    frequency: 5 years
+    basis: NREL process design and New Bern ethanol first-fit ledger
+    status: first_fit_ledger
+    note: Include the two beds as one replacement charge. Keep vessels and original factory processing separate.
+    ledger: [new_bern_ethanol/source_ledger.tsv, '^Dehydration$', '^First charge in two molecular sieve beds$']
+  - id: smr_catalysts
+    equipment: smr(_ccs)?_initial
+    task: Replace primary reformer and high- and low-temperature shift catalysts
+    frequency: 5 years for all three beds
+    basis: Spath and Mann, NRC process data and approved reformer media schedule
+    status: quantity_or_boundary_open
+    note: The dry masses for each bed are in smr_retirement_media.tsv. Verify a finished catalyst or build a supplier-specific production mix for each bed. Leaching and collection inventories describe spent catalysts only.
+    ledger: [end_of_life/sources/smr_retirement_media.tsv, '^Reformer$', 'catalyst$']
+  - id: smr_guard
+    equipment: smr(_ccs)?_initial
+    task: Replace zinc-oxide guard
+    frequency: 2 years
+    basis: NRC Table 6-2 and approved reformer service timing
+    status: material_proxy
+    note: Use the separately scaled dry guard basis from the source. Commercial packing, other grades and any guard makeup already in operation need review.
+    ledger: [end_of_life/sources/smr_retirement_media.tsv, '^Reformer$', '^Zinc oxide guard$']
+    providers: [['market for zinc oxide', GLO, 'zinc oxide', 33066.63033110778]]
+  - id: smr_psa
+    equipment: smr(_ccs)?_initial
+    task: Replace pressure-swing adsorption media
+    frequency: 10 years for carbon and zeolite
+    basis: NRC Table 6-2 and approved reformer service timing
+    status: material_proxy
+    note: Use the two scaled media masses in the source ledger. Generic activated carbon and zeolite need confirmation against PSA grades and existing operating inputs.
+    ledger: [end_of_life/sources/smr_retirement_media.tsv, '^Reformer$', '^Hydrogen PSA']
+    providers:
+      - ['market for activated carbon, granular', GLO, 'activated carbon, granular', 50352.58148554136]
+      - ['market for zeolite, powder', GLO, 'zeolite, powder', 51878.417288133525]
+  - id: smr_ccs_dryer
+    equipment: smr_ccs_initial
+    task: Replace capture-system CO₂ dryer media
+    frequency: 4 years
+    basis: IEAGHG Case 1A and UK CO₂ compression and dehydration report
+    status: material_proxy
+    note: Approximate one replacement charge for the pair of beds with a generic zeolite supply. Actual 4A grade and loading service remain open.
+    ledger: [end_of_life/sources/smr_retirement_media.tsv, '^Capture$', '^Two CO2 dryer beds$']
+    providers: [['market for zeolite, powder', GLO, 'zeolite, powder', 3711.006322052943]]
+  - id: hydropilot_media
+    equipment: hydropilot
+    task: Renew hydrothermal gasification catalyst and sulfur guard
+    frequency: Open. Confirm trigger and run hours with the pilot design.
+    basis: PSI HydroPilot inventory and existing dry-charge retirement ledger
+    status: interval_and_inventory_open
+    note: The first-build ledger contains the initial ruthenium and ZnO materials. Confirm catalyst life, regeneration allowance, supported formulation and replacement labor.
+  - id: road_bus_bev_battery
+    equipment: 'passenger bus, battery electric - overnight charging, 13m single deck urban bus'
+    task: Assess traction-battery replacement or augmentation
+    frequency: Age 11 in an early battery replacement sensitivity.
+    basis: Approved CLIC 399 kWh bus pack, ecoinvent 3.12 Li-ion mix, and observed-operation modeling at https://doi.org/10.3390/wevj16080419
+    status: conditional_replacement_sensitivity
+    note: The cited charging alternatives give 11–16-year modeled battery service. Verify the Swiss duty, charge regime and usable capacity for a design-specific replacement date.
+    providers:
+      - ['battery capacity supply, Li-ion MIX, static, ecoinvent 3.12', GLO, electricity storage capacity]
+    quantity_from:
+      path: ['@provider']
+  - id: road_bus_fcev_battery
+    equipment: 'passenger bus, fuel cell electric, .*'
+    task: Assess LTO traction-battery replacement
+    frequency: Open. Verify pack durability for the modelled age and duty.
+    basis: Approved CLIC fuel-cell bus construction and battery treatment
+    status: quantity_or_boundary_open
+    note: Keep battery replacement separate from the stack. The original pack quantity is available as a like-for-like inventory basis.
+    providers: [['market for battery, Li-ion, LTO', GLO, 'battery, Li-ion, LTO']]
+    quantity_from:
+      path: ['@provider']
+  - id: gas_turbine_overhaul
+    equipment: 'ccgt(_ccs)?|ocgt'
+    task: Inspect hot-gas path and overhaul combustion hardware and turbine
+    frequency: 'OEM example, 24,000 factored hours or 1,200 starts for hot-gas-path inspection and 48,000 hours or 2,400 starts for major inspection on 6B.03/7E.03 machines'
+    basis: GE Vernova GER-3620P Figure 7. https://www.gevernova.com/content/dam/gepower-new/global/en_US/downloads/gas-new-site/resources/reference/GER-3620-P.pdf#page=10
+    status: interval_and_inventory_open
+    note: Apply only after matching turbine family and factored duty. Inspections do not establish which parts are replaced. Obtain repair and spare part inventory and keep steam-cycle and capture-plant service separate.
+  - id: heat_pump_service
+    equipment: 'pump_(home|industry|services|gas(_industry|_services)?)'
+    task: Service heat exchangers, hydraulic circuit and controls, and assess refrigerant circuit and compressor
+    frequency: Design-specific service plan and observed failures. No verified fixed replacement interval across the mapped pumps.
+    basis: Approved electrically driven and absorption heat-pump inventory boundaries
+    status: interval_and_inventory_open
+    note: Account for routine leakage and makeup within operation where already linked. A whole refrigerant charge or compressor replacement needs a separate amount, trigger and inventory. Check heat exchangers and pumps for absorption units.
+  - id: boiler_service
+    equipment: 'biogas_boiler_.*|gas_boiler_residential|gas_furnace_.*|hydrogen_boiler_.*|oil_(home|industry|services)|pellets_(home|services)|wood_(home|industry|services)|coal_(home_space|industry)'
+    task: Inspect and clean combustion and flue paths, and assess burner and control replacements
+    frequency: Applicable Swiss emissions inspection schedule and separate manufacturer service intervals
+    basis: FOEN guidance for combustion installations and cantonal routine checks. https://www.bafu.admin.ch/de/massnahmen-zur-luftreinhaltung-bei-feuerungen
+    status: interval_and_inventory_open
+    note: Specify the canton, fuel and rating for the inspection. Inspections do not establish spare-part purchases. Service labor, cleaning, gaskets, sensors and burners need a design-specific inventory.
+  - id: electric_heat_service
+    equipment: electric_(industry|services|space|water)
+    task: Inspect and service electrical heating elements, controls and any associated storage or pumps
+    frequency: Design- or condition-based with no confirmed service interval
+    basis: Approved first-fit electric heat equipment and replacement screening
+    status: interval_and_inventory_open
+    note: Keep complete heater service life distinct from any earlier element, pump or controls changes.
+  - id: steam_plant_service
+    equipment: 'beccs|oil_(peak|chp_.*)|waste_(chp_.*|power_only.*)|wood_chp_(ccs|district|industry)'
+    task: Service steam and boiler systems, and assess refractory, tubes, corrosion and flue-gas equipment
+    frequency: Planned outage and condition-based service. Design-specific rates open.
+    basis: Approved steam and combustion plant construction and spent-material boundaries
+    status: interval_and_inventory_open
+    note: Verify boiler tube and lining quantities, turbine overhauls and any operation-linked sorbents or solvent makeup. Keep civil structures separate.
+  - id: biomass_gas_system_service
+    equipment: 'biogas_farm|biomethane|wood_gasification_initial'
+    task: Service gas handling and upgrading systems, and assess agitators, seals, filters and adsorbents
+    frequency: Manufacturer and feed-dependent. A recurring interval is open.
+    basis: Approved Swiss biomass or gas process proxy and first-fit supplier boundary
+    status: interval_and_inventory_open
+    note: Map the actual gas cleanup mechanism and operating inputs before sizing a filter or media change. Keep maintenance of biomethane upgrading separate from digestion and final gas use.
+  - id: heat_recovery_service
+    equipment: waste_heat
+    task: Service heat recovery pumps and exchangers if they are within the STEM asset boundary
+    frequency: Open until equipment ownership and system boundary are confirmed
+    basis: Approved waste heat construction and retirement scope
+    status: interval_and_inventory_open
+    note: Confirm the dedicated equipment included in the additions, its installed quantity and its maintenance cycle.
+  - id: chp_ccs_engine_service
+    equipment: gas_chp_ccs
+    task: Service the cogenerator and capture train
+    frequency: Open. Match the cogenerator package and capture duty to their own maintenance schedules.
+    basis: Approved gas CHP CCS design and the separate plain gas CHP maintenance boundary
+    status: interval_and_inventory_open
+    note: Verify turbine or engine technology before applying a CHP overhaul proxy. Identify capture equipment services and solvent makeup in the linked operation before adding any recurring purchase.

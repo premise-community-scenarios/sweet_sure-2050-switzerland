@@ -18,6 +18,11 @@ import json
 import math
 from pathlib import Path
 
+try:
+    from .stem_fuel_cells import district_gas_chp_balances, district_gas_chp_efficiency
+except ImportError:
+    from stem_fuel_cells import district_gas_chp_balances, district_gas_chp_efficiency
+
 
 def identity(dataset):
     return (
@@ -267,12 +272,21 @@ def apply_electricity_input_efficiency(
 
 
 @contextmanager
-def absolute_stem_efficiencies(source_db, audit_path):
+def absolute_stem_efficiencies(source_db, audit_path, *, scenario_data=None, scenario=None):
     import premise.external as external
     from premise.external_data_validation import flag_activities_to_adjust
     from premise.transformation import calculate_input_energy, prepare_fuel_filters
     from premise.utils import rescale_exchange
 
+    chp_balances = {}
+    if scenario_data is not None:
+        import pandas as pd
+
+        source = pd.read_csv(scenario_data, float_precision="round_trip")
+        if source.variables.str.startswith("Efficiency of CHP (useful output)|").any():
+            chp_balances = district_gas_chp_balances(
+                source.loc[source.scenario.eq(scenario) & source.region.eq("CH")]
+            )
     allocations = source_allocations(source_db)
     original_adjust = external.adjust_efficiency
     original_regionalize = external.ExternalScenario.regionalize_inventories
@@ -399,6 +413,27 @@ def absolute_stem_efficiencies(source_db, audit_path):
         if any(p != policies[0] for p in policies):
             raise ValueError(f"Conflicting external efficiency bounds: {policies}")
         variable = next(iter(active))
+        if variable in chp_balances:
+            target = district_gas_chp_efficiency(chp_balances[variable], transformer.year)
+            allocation = basis.allocation(dataset)
+
+            def rescale_chp(exchange, factor):
+                if exchange["type"] == "biosphere" or energy(exchange) > 0:
+                    rescale_exchange(exchange, factor, remove_uncertainty=False)
+
+            if target == 0:
+                return dataset
+            record = apply_absolute(dataset, basis, target * allocation, rescale_chp)
+            record.update(
+                year=transformer.year,
+                variables=list(active),
+                stem_useful_output_efficiency=target,
+                verified_allocated_efficiency=record["verified_physical_efficiency"] / allocation,
+                basis="allocated fuel per useful output on STEM's CHP energy basis",
+            )
+            records.append(record)
+            Path(audit_path).write_text(json.dumps(records, indent=2) + "\n")
+            return dataset
         record = apply_absolute(
             dataset,
             basis,

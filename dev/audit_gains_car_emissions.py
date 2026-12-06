@@ -104,14 +104,18 @@ def workbook_reference(path):
     return result
 
 
-def audit(baseline, corrected, vehicle_workbook=None):
+def audit(baseline, corrected, vehicle_workbook=None, years=range(2020, 2051, 5)):
     gains = get_gains_IAM_data("remind", "CLE")
     regions = set(gains.region.values) | {"World"}
-    source = (
-        workbook_reference(vehicle_workbook)
-        if vehicle_workbook
-        else extract_cars(baseline, regions)
-    )
+    historical = extract_cars(baseline, regions)
+    assert (
+        len(historical) == 78
+    ), f"Expected 78 historical gasoline EURO-6 inventories, got {len(historical)}"
+    source = workbook_reference(vehicle_workbook) if vehicle_workbook else historical
+    historical_keys = {
+        (name.casefold(), product.casefold(), region): values
+        for (name, product, region), values in historical.items()
+    }
     configured_names = None
     if vehicle_workbook:
         mapping = yaml.safe_load(
@@ -129,23 +133,28 @@ def audit(baseline, corrected, vehicle_workbook=None):
             and name.startswith("transport, passenger car, gasoline, ")
             and name.endswith(", EURO-6")
         }
-        assert configured_names and configured_names <= source.keys()
-    if not vehicle_workbook:
+        source_by_name = {name.casefold(): values for name, values in source.items()}
         assert (
-            len(source) == 78
-        ), f"Expected 78 gasoline EURO-6 inventories, got {len(source)}"
+            configured_names
+            and {name.casefold() for name in configured_names} <= source_by_name.keys()
+        )
     hbefa_kg_per_mj = (
         load_car_exhaust_pollutants()["gasoline"]["6.2"]["Nitrogen oxides"] / 1000
     )
     results, per_year = [], []
     members = sorted(corrected.glob("**/A_matrix.csv"))
-    assert len(members) == 7, "Expected seven years of rebuilt matrices"
+    assert {int(member.parent.name) for member in members} == set(
+        years
+    ), "Unexpected rebuilt matrix years"
+    assert len(members) == len(set(years)), "Expected one matrix for each year"
     for member in members:
         year = int(member.parent.name)
         cars = extract_cars(member.parent, regions)
         if vehicle_workbook:
-            assert {(key[0], key[2]) for key in cars} == {
-                (name, region) for name in configured_names for region in regions
+            assert {(key[0].casefold(), key[2]) for key in cars} == {
+                (name.casefold(), region)
+                for name in configured_names
+                for region in regions
             }, "Missing or unexpected configured regional car inventories"
         else:
             assert cars.keys() == source.keys()
@@ -153,6 +162,7 @@ def audit(baseline, corrected, vehicle_workbook=None):
         updater.year = year
         factors = updater.prepare_data(gains)
         compartment_count = 0
+        historical_available = 0
         for key, car in cars.items():
             raw_factor = float(
                 factors.sel(
@@ -166,11 +176,15 @@ def audit(baseline, corrected, vehicle_workbook=None):
             )
             actual = car["nox_kg_per_km_by_compartment"]
             original = (
-                source[key[0]]
+                source_by_name[key[0].casefold()]
                 if vehicle_workbook
                 else source[key]["nox_kg_per_km_by_compartment"]
             )
             assert actual.keys() == original.keys()
+            previous = historical_keys.get(
+                (key[0].casefold(), key[1].casefold(), key[2])
+            )
+            historical_available += previous is not None
             compartments = []
             for compartment, amount in actual.items():
                 expected = original[compartment] * fuel_ratio * factor
@@ -181,13 +195,19 @@ def audit(baseline, corrected, vehicle_workbook=None):
                     amount,
                     expected,
                 )
-                compartments.append(
-                    {
-                        "compartment": compartment,
-                        "actual_kg_per_km": amount,
-                        "expected_kg_per_km": expected,
-                    }
-                )
+                comparison = {
+                    "compartment": compartment,
+                    "actual_kg_per_km": amount,
+                    "expected_kg_per_km": expected,
+                }
+                if previous is not None:
+                    comparison["historical_2020_kg_per_km"] = previous[
+                        "nox_kg_per_km_by_compartment"
+                    ].get(compartment, 0.0)
+                    comparison["delta_from_historical_2020_kg_per_km"] = (
+                        amount - comparison["historical_2020_kg_per_km"]
+                    )
+                compartments.append(comparison)
                 compartment_count += 1
             actual_total = sum(actual.values())
             adjusted_reference = hbefa_kg_per_mj * energy * factor
@@ -217,6 +237,7 @@ def audit(baseline, corrected, vehicle_workbook=None):
         row = {
             "year": year,
             "car_inventories_checked": len(cars),
+            "cars_matched_to_historical_reference": historical_available,
             "nox_compartments_checked": compartment_count,
             "gains_adjusted_reference_failures": 0,
         }
@@ -224,9 +245,10 @@ def audit(baseline, corrected, vehicle_workbook=None):
         print(json.dumps(row), flush=True)
     return {
         "baseline_2020": str(baseline.resolve()),
+        "historical_reference_car_inventories": len(historical),
         "corrected_matrices": str(corrected.resolve()),
         "scope": (
-            "All selected IAM-region gasoline EURO-6 inventories in seven years; every NOx compartment checked against source inventory and GAINS. Refreshed HBEFA hot/cold emissions retain their distance basis and are not scaled with fuel energy; the inherited hot-reference screen is diagnostic only."
+            "All selected IAM-region gasoline EURO-6 inventories for the requested years; every NOx compartment checked against source inventory and GAINS. Refreshed HBEFA hot/cold emissions retain their distance basis and are not scaled with fuel energy; the inherited hot-reference screen is diagnostic only."
             if vehicle_workbook
             else "Legacy 78-inventory fuel-proportional NOx audit against frozen 2020 matrices and GAINS."
         ),
@@ -249,7 +271,12 @@ if __name__ == "__main__":
     parser.add_argument("corrected_matrices", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--vehicle-workbook", type=Path)
+    parser.add_argument(
+        "--years", type=int, nargs="+", default=list(range(2020, 2051, 5))
+    )
     args = parser.parse_args()
-    report = audit(args.baseline_2020, args.corrected_matrices, args.vehicle_workbook)
+    report = audit(
+        args.baseline_2020, args.corrected_matrices, args.vehicle_workbook, args.years
+    )
     args.output.write_text(json.dumps(report, indent=2) + "\n")
     print(f"GAINS car audit passed: {args.output}")

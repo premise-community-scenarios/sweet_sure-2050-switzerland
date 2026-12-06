@@ -147,7 +147,12 @@ def characterize(matrix, nodes, supply, definition, *, all_edges=False, inventor
     }
     if unmatched:
         raise ValueError(f"Edges failed to match {len(unmatched)} eligible exchanges")
-    coefficients = engine.characterization_matrices["technosphere"]
+    if hasattr(engine, "characterization_matrices"):
+        coefficients = engine.characterization_matrices["technosphere"]
+    else:
+        # Edges releases with one matrix use the technosphere here because all
+        # refined-metal rules explicitly target technosphere exchanges.
+        coefficients = engine.characterization_matrix
     if coefficients is None:
         coefficients = sparse.csr_matrix(matrix.shape)
     coefficients = coefficients.tocsr()

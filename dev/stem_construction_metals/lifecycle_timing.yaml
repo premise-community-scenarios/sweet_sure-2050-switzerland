@@ -1,0 +1,137 @@
+transferred:
+  pv_inverter: {events: {15: 1}}
+  solar_heat_pump: &solar {events: {10: 2, 20: 1}}
+  solar_heat_fluid_system: *solar
+  solar_heat_fluid_collector: *solar
+  chp_overhaul: {events: {20: 1}}
+  chp_catalyst: {events: {5: 1, 10: 1, 15: 1, 20: 1}}
+  caes_turbine: {events: {30: 3, 60: 3, 90: 1}}
+  geothermal_pump: {events: {5: 1, 10: 1, 15: 1, 20: 1, 25: 1}}
+  geothermal_well: {events: {20: 1}}
+  hydro_machinery_steel: {by_equipment: {reservoir: {events: {80: 1}}, river: {events: {40: 1}}}}
+  lorry_starter: {interval: 5}
+  bus_fuel_cell_stack: {events: {3: 1, 6: 1, 8: 1, 11: 1}, undated_weight: 0.2631578947368425}
+  lifetime_routine_maintenance:
+    undated_weight: 1
+    scheduled_equipment: 'passenger bus, .*|lorry production, .*'
+    scheduled:
+      interval: 1
+      distance_weighted: true
+      basis: 'The linked lifetime inventory gives total material and service demand, without dates for individual parts.'
+
+# Per-event first-fit vectors whose treatment counterparts are booked separately.
+procurement:
+  large_sofc_stack: {events: {6: 1}}
+  small_sofc_media:
+    # The combined ledger uses the zinc oxide line for the guard.
+    with_label:
+      'Zinc oxide': {interval: 2}
+      'Lanthanum oxide|Aluminium oxide': {interval: 5}
+    status: sensitivity
+  pumped_machinery: {events: {40: 1}}
+  pumped_cable: {events: {40: 1}}
+  pumped_transformer: {events: {35: 1, 70: 1}}
+  pumped_breaker: {events: {40: 1}}
+  ptl_diesel_media: {interval: 4}
+  ptl_methanol_media: {interval: 4}
+  ptl_gasoline_media: {interval: 1}
+  poplar_catalysts: {interval: 3}
+  poplar_guard: {interval: 2}
+  poplar_refractory: {interval: 10}
+  gaya_media: {interval: 2}
+  gaya_refractory: {interval: 10}
+  methanation_media: {interval: 2}
+  ethanol_dryer: {interval: 5}
+  smr_guard: {interval: 2, status: sensitivity}
+  smr_psa: {interval: 10, status: sensitivity}
+  smr_ccs_dryer: {interval: 4, status: sensitivity}
+  road_bus_bev_battery:
+    events: {11: 1}
+    status: sensitivity
+    use_original_quantity: true
+    retire_replaced_link: true
+  tires: {status: sensitivity, by_vehicle: {lorry: 2, bus: 3}}
+
+archived:
+  excluded_vehicle_maintenance:
+    interval: 1
+    distance_weighted: true
+    basis: 'The archived lifetime service purchase does not provide individual replacement dates.'
+  excluded_vehicle_battery: {}
+  excluded_pellet_machinery: {events: {20: 2, 40: 1}}
+  excluded_pellet_silo: {events: {25: 1}}
+  excluded_pellet_building_parts: {}
+
+stationary_stacks:
+  gas_fuel_cell_micro_chp: small_sofc_stack
+  hydrogen_fuel_cell_services: service_pem_stack
+  hydrogen_fuel_cell_district: district_pem_stack
+  hydrogen_fuel_cell_industry: industrial_pem_stack
+
+research:
+  operational_service:
+    wood_chp_small:
+      case: stirling_burner
+      provider: maintenance
+      events: 14
+      basis: 'Primas (2007), Table 6.10. The two Swiss operation routes both buy 14 linked annual service units per installation. This module already includes production and disposal of worn burner parts.'
+  ccgt:
+    hours_per_event: 25000
+    source_hours: 180000
+  ocgt:
+    early_inspection_hours: 24000
+  battery:
+    depth_of_discharge: 0.8
+    first_trigger_cycles: 2400
+    augmentation_dod: 0.6
+    aged_block_remaining_cycles: 4000
+    replacement_block_cycles: 8000
+  wind:
+    gearbox:
+      events: {10: 0.5}
+      inputs: [[gearbox iron, 7250], [V80 gearbox high-alloy steel proxy, 7250]]
+      basis: 'Elsam and Vestas V80 onshore LCA §4.2 renews half the gearboxes after ten years. V80 technical manual gives 14–14.5 t per gearbox. Retain the historical 50:50 cast iron and high-alloy steel approximation. Machining and refurbishment remain open.'
+    generator:
+      interval: 1
+      expected_share: 0.035
+      inputs: [[gearbox steel, 3890], [generator copper, 1810]]
+      basis: 'NREL historical fleet rate. Rescale the two-metal analogue to the V80 ABB generator mass of 5.7 t. Cooler and manufacture are separate.'
+
+field_parts:
+  - id: osby_filter_material
+    equipment: electric_industry
+    interval: 1
+    inputs: [[cabinet filter material, 0.01]]
+    treatments: [[cabinet filter treatment, -0.01]]
+    basis: 'One mat per year per Osby. Use 10 g per mat from a comparable nVent EF filter mat pack and nonwoven polypropylene as the polyolefin material proxy.'
+  - id: small_heat_pump_compressor
+    equipment: 'pump_home|pump_services'
+    events: {1: 0.01639344262295082, 6: 0.01639344262295082, 7: 0.01639344262295082, 8: 0.01639344262295082, 9: 0.01639344262295082}
+    multipliers: {pump_services: 3}
+    inputs: [[gearbox iron, 21.69], [gearbox steel, 14.04], [generator copper, 3.37]]
+    basis: 'Five observed compressor repair or replacement cases over 61 Swiss systems in the SFOE field study. Treat all five as replacement for the sensitivity. Scale the teardown composition to a 40 kg Copeland 7.9–9.5 kW compressor. Omit 0.9 kg with unspecified materials. The 30 kW construction inventory buys three 10 kW modules. Actual manufacture and maintenance beyond the field study remain open.'
+  - id: waste_grate_replacement
+    equipment: 'waste_(heat|chp_.*|power_only.*)'
+    interval: 1
+    inputs: [[V80 gearbox high-alloy steel proxy, 134.4]]
+    reallocate_bundled_steel: true
+    basis: 'Hagenholz records 32 grate bars per 40,000 hours. At 8,000 hours/year and 21 kg/bar from a Hamburg grate-bar tender, reallocate 134.4 kg/year from the Doka pooled chromium-steel construction purchase and bulk-steel treatment. Hot-rolled chromium steel represents the source material, with grate casting and remaining consumables unresolved.'
+
+# A documented job can be shown without assigning a material demand.
+plans:
+  - {id: ctc_valve, equipment: 'electric_(space|services)', interval: 1, title: 'CTC safety valve checks', note: 'Four checks per year. Refill volume open.'}
+  - {id: hoiax_normal, equipment: electric_water, title: 'Høiax Connected 200 normal service scenario', note: 'The product declaration assumes zero routine replacement. Element and O-ring are condition-based.'}
+  - {id: vaillant_electrode, equipment: gas_boiler_residential, interval: 5, title: 'Vaillant control electrode, seal and two screws', note: 'Five-year limit for the boiler analogue. The 20,000-hour trigger can be earlier. No matched material inventory.'}
+  - {id: burner_nozzle, equipment: 'oil_(home|services)', interval: 2, title: 'Weishaupt burner nozzle, shutoff and ignition electrodes', note: 'Model analogue. Existing fuel-residue treatment is separate. Component LCI open.'}
+  - {id: wood_service, equipment: 'wood_(home|services|industry)', interval: 1, title: 'Wood boiler service and cleaning', note: 'Annual analogue. Actual running-hour service criteria may apply.'}
+  - {id: wood_hydraulic_lines, equipment: wood_industry, interval: 6, title: 'Schmid hydraulic lines', note: 'For hydraulic configurations. Material and length open.'}
+  - {id: wood_hydraulic_filter, equipment: wood_industry, interval: 1, title: 'Schmid hydraulic filter', note: 'For hydraulic configurations. Filter mass and composition open.'}
+  - {id: residential_heat_pump_service, equipment: 'pump_(home|services)', interval: 1, title: 'Brine/water heat pump inspection', note: 'OEM analogue. Existing refrigerant exchanges remain with operation.'}
+  - {id: industrial_heat_pump_service, equipment: pump_industry, interval: 2, title: 'Industrial heat pump visit', note: 'Daikin visit analogue only. Travel distance, compressor and service parts remain open. R134a is handled separately from this visit.'}
+  - {id: pellets_service, equipment: 'pellets_(home|services)', interval: 1, title: 'Pellet boiler cleaning and inspection', note: 'Fröling P4 analogue specifies annual or 2,500-hour service. Replacement counts and material inputs depend on wear and fitted equipment.'}
+  - {id: industrial_combustion_burner_inspection, equipment: 'gas_furnace_(industry|services)|oil_industry', interval: 1, title: 'Industrial burner service and inspection', note: 'Weishaupt dual-fuel manufacturer annual service comparator. Burner family and fuel determine spares. Generic furnace construction does not identify the installed nozzle, seal or burner.'}
+  - {id: farm_digester_inspection, equipment: biogas_farm, title: 'Covered digester, seal and mechanical equipment inspection', note: 'AgSTAR operator guide supports routine cover, leakage, and pump checks with equipment-specific frequencies. The Swiss covered store has no verified mechanical service configuration or component replacement times.'}
+  - {id: small_absorption_heat_pump_service, equipment: 'pump_gas(_services|_industry)?', interval: 2, title: 'Gas absorption heat pump inspection', note: 'Robur K18 comparator. Repair-specific intervals, parts and refrigerant charge depend on the installed system. The 19.1 kW design has a separate lifetime parts mass but no material split.'}
+  - {id: orc_fluid_check, equipment: 'wood_chp_(industry|district|ccs)', title: 'ORC working fluid and turbine condition checks', note: 'The source construction and treatment use perfluoropentane. Field data for siloxanes cannot establish replacement timing or chemical inventory for this fluid.'}
+  - {id: micro_sofc_reforming_catalyst, equipment: gas_fuel_cell_micro_chp, interval: 5, title: 'Micro SOFC reforming catalyst renewal', note: 'Engineering interval. A complete fresh reforming catalyst recipe is open.'}
+  - {id: waste_annual_outage, equipment: 'waste_(heat|chp_.*|power_only.*)', interval: 1, title: 'Hagenholz waste-to-energy overhaul', note: 'Annual Swiss reference. Boiler tube and lining quantities open. Grate bars have a separate sensitivity.'}

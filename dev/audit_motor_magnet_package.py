@@ -27,7 +27,10 @@ MOTORS = {
 def check_premise_source(root):
     """Fail before an expensive build when known unsafe upstream code is used."""
     folder = root / "premise"
-    if not (folder / "vehicle_energy_use.py").is_file():
+    if not any(
+        (folder / location).is_file()
+        for location in ("transport/vehicle_energy_use.py", "vehicle_energy_use.py")
+    ):
         raise ValueError("Premise is missing the energy-specific vehicle wrappers")
     rules = yaml.safe_load((folder / "data/metals/metal_products.yaml").read_text())
     for element in ("Lithium", "Neodymium", "Boron"):
@@ -167,6 +170,12 @@ def compare(nodes, matrix, reference, year):
 
 def audit(package, reference_path):
     reference = json.loads(reference_path.read_text())
+    manifest = package.with_suffix(".build.json")
+    expected_years = (
+        set(json.loads(manifest.read_text())["years"])
+        if manifest.is_file()
+        else set(range(2020, 2051, 5))
+    )
     rows = []
     with ZipFile(package) as z:
         for member in sorted(n for n in z.namelist() if n.endswith("/A_matrix.csv")):
@@ -176,7 +185,7 @@ def audit(package, reference_path):
                 z.open(member.replace("A_matrix.csv", "A_matrix_index.csv")), sep=";"
             )
             rows.extend(compare(nodes, matrix, reference, year))
-    assert rows and len({r["year"] for r in rows}) == 7
+    assert rows and {r["year"] for r in rows} == expected_years
     frame = pd.DataFrame(rows)
     frame.to_csv(package.with_suffix(".motor_magnet_checks.csv"), index=False)
     summary = {

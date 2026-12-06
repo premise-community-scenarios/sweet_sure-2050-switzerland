@@ -151,9 +151,14 @@ def swiss_vehicle_energy(audit_path):
             # The motorcycle's original gasoline-blend helper is otherwise a
             # CH service fuel proxy that bypasses the SPS petrol market.
             for e in ds["exchanges"]:
-                if (
-                    e.get("type") == "technosphere"
-                    and e["name"] == "fuel supply for gasoline vehicles"
+                if e.get("type") == "technosphere" and (
+                    e["name"] == "fuel supply for gasoline vehicles"
+                    or (
+                        ds["name"] == "petrol, burned in motorcycle"
+                        and e.get("product")
+                        == "petrol, 5% ethanol by volume from biomass"
+                        and e.get("unit") == "kilogram"
+                    )
                 ):
                     e.update(
                         name="market for petrol, low-sulfur",

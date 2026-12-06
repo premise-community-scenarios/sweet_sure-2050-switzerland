@@ -24,10 +24,69 @@ FUEL_E = f"Fuel input for electricity generation|Gas|{TECHNOLOGY}"
 FUEL_H = f"Fuel input for heat generation from CHPs and heat plants|On-site CHPs|Gas|{TECHNOLOGY}"
 EFFICIENCY = f"Efficiency of power plants (electric)|Gas|{TECHNOLOGY}"
 RECOVERED = "|Recovered from STEM"
+UNALLOCATED_FUEL = f"Fuel input without useful output|Gas|{TECHNOLOGY}"
+DISTRICT_GAS_CHP = (
+    "CHP Gas (for District Heating)",
+    "CHP Fuel Cell Gas (for District Heating)",
+)
+
+
+def district_gas_chp_balances(frame):
+    """Read useful outputs and allocated fuel for each district-heating CHP."""
+    years = [column for column in frame if str(column).isdigit()]
+    source = frame.set_index("variables")
+    result = {}
+    for technology in DISTRICT_GAS_CHP:
+        heat_path = f"District heating|CHP|Gas|{technology}"
+        power, heat, power_fuel, heat_fuel = source.loc[
+            [
+                f"Electricity generation|Gas|{technology}",
+                f"Heat generation from CHPs and heat plants|{heat_path}",
+                f"Fuel input for electricity generation|Gas|{technology}",
+                f"Fuel input for heat generation from CHPs and heat plants|{heat_path}",
+            ],
+            years,
+        ].to_numpy(float)
+        useful = power + heat
+        fuel = power_fuel + heat_fuel
+        if (
+            (useful > fuel + 1e-12).any()
+            or not np.allclose(power_fuel * useful, fuel * power, rtol=1e-9, atol=1e-12)
+        ):
+            raise ValueError(
+                f"Inconsistent useful output or fuel allocation for {technology}"
+            )
+        result[f"Efficiency of CHP (useful output)|Gas|{technology}"] = (
+            np.asarray(list(map(int, years))),
+            useful,
+            fuel,
+        )
+    return result
+
+
+def add_district_gas_chp_efficiencies(frame):
+    template = frame.iloc[0][["model", "scenario", "region"]].to_dict()
+    year_columns = [column for column in frame if str(column).isdigit()]
+    records = []
+    for variable, (_, output, fuel) in district_gas_chp_balances(frame).items():
+        efficiency = np.divide(output, fuel, out=np.zeros_like(output), where=fuel > 0)
+        record = dict(template, variables=variable, unit="%")
+        record.update(zip(year_columns, efficiency))
+        records.append(record)
+    return pd.concat([frame, pd.DataFrame(records)], ignore_index=True)
+
+
+def district_gas_chp_efficiency(balance, year):
+    years, useful, fuel = balance
+    output = float(np.interp(year, years, useful))
+    energy = float(np.interp(year, years, fuel))
+    return output / energy if energy > 0 else 0.0
 
 
 def source_components(payload, frame):
-    workbook = load_workbook(BytesIO(payload), read_only=True, data_only=False)
+    workbook = load_workbook(
+        BytesIO(payload), read_only=True, data_only=False, keep_links=False
+    )
     try:
         (sheet,) = [s for s in workbook.sheetnames if s.startswith("SPS")]
         rows = list(workbook[sheet].iter_rows())
@@ -69,8 +128,7 @@ def recovered_values(electricity, heat, fuel):
     useful = electricity + heat
     if ((useful > 0) & (fuel == 0)).any():
         raise ValueError("Fuel-cell output without cached fuel input")
-    if ((fuel > 0) & (useful == 0)).any():
-        raise ValueError("Cannot allocate fuel-cell fuel without useful output")
+    unallocated = np.where(useful == 0, fuel, 0)
     allocated_e = np.divide(
         fuel * electricity,
         useful,
@@ -82,8 +140,9 @@ def recovered_values(electricity, heat, fuel):
     )
     return {
         FUEL_E + RECOVERED: allocated_e,
-        FUEL_H + RECOVERED: fuel - allocated_e,
+        FUEL_H + RECOVERED: fuel - allocated_e - unallocated,
         EFFICIENCY + RECOVERED: efficiency,
+        UNALLOCATED_FUEL: unallocated,
     }
 
 
@@ -125,8 +184,12 @@ def validate_recovered_series(frame):
             continue
         get = lambda v: data.loc[v, years].to_numpy(float)
         fuel = get(FUEL_E + RECOVERED) + get(FUEL_H + RECOVERED)
+        if UNALLOCATED_FUEL in data.index:
+            fuel += get(UNALLOCATED_FUEL)
         expected = recovered_values(get(ELECTRICITY), get(HEAT), fuel)
         for variable, values in expected.items():
+            if variable == UNALLOCATED_FUEL and variable not in data.index:
+                continue
             if not np.allclose(get(variable), values, rtol=1e-10, atol=1e-12):
                 raise ValueError(
                     f"Inconsistent recovered fuel-cell series: {scenario}, {variable}"

@@ -1,0 +1,31 @@
+# Apply these process burdens to the scheduled physical scrap mass.
+# Process reference products and other recovered outputs carry no demand.
+scrap lead acid battery:
+  provider: ['treatment of scrap lead acid battery, remelting', RER, lead, kilogram]
+  quantity_evidence: 'Normalize the existing ecoinvent 3.12 cut-off Campine-based European process per kilogram of spent battery feed. Copy energy, materials, outgoing slag disposal and reported direct air emissions. Schedule them on the existing scrap handoff dates. The Swiss FOEN confirms that automotive batteries are collected separately and exported for licensed treatment. This is a historical one-plant processing proxy. Freight is modeled separately. Facility-specific greenhouse gas emissions and water use remain open. https://ecoquery.ecoinvent.org/3.12/cutoff/dataset/9161/documentation https://doi.org/10.1016/S0378-7753(99)00032-4 https://www.bafu.admin.ch/en/batteries'
+  scope: 'Apply the historical European processing and slag disposal proxy per kg of scheduled lead-acid battery scrap. Include a Swiss road collection proxy and road export freight weighted by January–October 2026 Swiss customs destinations. Actual collection routes, plant allocation, any subsequent freight and direct greenhouse gas emissions and water use remain open. Recovered products carry zero credit.'
+  freight:
+    - provider: ['market for transport, freight, lorry', NEU, 'transport, freight, lorry', ton kilometer]
+      ton_kilometers_per_kg: 0.025800000876188278
+      quantity_evidence: 'Apply the road leg of the ecoinvent 3.12 Swiss hazardous waste market as a collection proxy after the battery is removed at the garage or dismantler. Use 25.8 km per tonne of whole spent battery to a Swiss consolidation point. This service excludes transport of the intact vehicle and excludes the separate export leg.'
+    - provider: ['market for transport, freight, lorry, >32 metric ton, diesel, EURO 6', RER, 'transport, freight, lorry, >32 metric ton, diesel, EURO 6', ton kilometer]
+      ton_kilometers_per_kg: 0.5802908349759912
+      quantity_evidence: 'Swiss customs tariff 8549.1100, January–October 2026 provisional data, reports road export of 18,570,319.55 kg to Germany, 5,556,525.425 kg to France and 2,727,258 kg to Austria. Weight one-way road distances from a Kaiseraugst consolidation proxy to documented battery-treatment locations. Average the Braubach and Freiberg distances for Germany, and use Bazoches-les-Gallerandes and Arnoldstein for France and Austria. The weighted 580.29 km gives 0.58029 tkm per kg. Use a European EURO 6 articulated-lorry proxy. The actual facilities and any onward transport are unknown. https://opendata.swiss/de/dataset/waren-aussenhandel-nach-tarifnummer-verkehrstrager https://thommen.ch/de/batterien https://www.clarios.com/insights/news/news-details/clarios-expands-recycling-in-europe https://www.georisques.gouv.fr/risques/installations/donnees/details/0010001645'
+spent automobile catalyst:
+  equipment: [gas_chp_small]
+  provider: ['treatment of automobile catalyst', RER, platinum, kilogram]
+  quantity_evidence: 'Use the 2002 European smelting and refining inventory per kg of spent catalyst feed as a screening proxy for the coated stationary core. BASF ECMS accepts both metallic and ceramic supports. Normalize the cut-off platinum allocation by its scrap input. Include the process inputs, direct air emissions and the proxy’s inert slag disposal. Platinum, palladium and rhodium outputs and avoided production carry zero credit. The source plant describes smelting but lacks process quantities. Its metallic core may produce less slag than the proxy. The proxy has no separate freight coefficient or metal emissions from slag. https://ecoquery.ecoinvent.org/3.12/cutoff/dataset/6884 https://basf-catalystsmetals.com/en/precious-metals/recycling/chemical-catalysts-recycling/'
+  scope: 'Use the European catalyst smelting and refining proxy for the separated core. The proxy includes inert slag disposal and carries zero recovery credit. Stationary-specific freight, smelting and residue data remain open.'
+spent activated carbon, granular:
+  equipment: [gaya_waste_gasification, smr_initial, smr_ccs_initial]
+  provider: ['treatment of spent activated carbon, granular from hard coal, reactivation', RER, 'activated carbon, granular', kilogram]
+  replace_feed_market_freight: true
+  quantity_evidence: 'Normalize the European ecoinvent 3.12 reactivation process per kg of spent granular carbon feed. Include its heat, electricity, conditioned water, equipment, ash disposal and direct emissions. FOEN lists authorized Swiss recovery of spent activated carbon under A4160 and 06 13 02. Replace the global feed market freight with domestic collection. The hard-coal inventory is a proxy for the separated carbon fraction. The actual substrate, absorbed pollutants and any additional off-gas treatment are unquantified. Recovered carbon carries zero credit. https://www.bafu.admin.ch/dam/de/sd-web/M8imjlm5Aopc/OECD-TBM%20pre-consented%20recovery%20facilities%20SWITZERLAND%20and%20LIECHTENSTEIN%2030.03.2026.pdf'
+  scope: 'Apply the European gross reactivation proxy with Swiss collection at the scheduled spent carbon discharge dates. Actual grade, plant acceptance and pollutants adsorbed during operation need verification. Recovered activated carbon carries zero credit.'
+  freight:
+    - provider: ['market for transport, freight, lorry', NEU, 'transport, freight, lorry', ton kilometer]
+      ton_kilometers_per_kg: 0.025800000876188278
+      quantity_evidence: 'Use the Swiss hazardous-waste market road input for domestic collection of the separated spent carbon, without its downstream incineration.'
+    - provider: ['market for transport, freight, train', NEU, 'transport, freight, train', ton kilometer]
+      ton_kilometers_per_kg: 0.003599999938160181
+      quantity_evidence: 'Use the Swiss hazardous-waste market rail input for domestic collection of the separated spent carbon, without its downstream incineration.'

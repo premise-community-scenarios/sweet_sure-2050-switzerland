@@ -6,10 +6,12 @@ scenario demands. No Brightway database is imported or changed.
 """
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
 import gc
 from importlib import metadata
 import json
+from multiprocessing import get_context
 import os
 from pathlib import Path
 import shutil
@@ -49,12 +51,25 @@ def now():
 
 def verify_base(base):
     summary = json.loads((base / "completion_summary.json").read_text())
-    assert summary["indicators"] == 81 and summary["scenarios"] == 4
-    assert summary["independent_checks"] == 2268
+    scenarios = summary["scenario_names"]
+    scenario_ids = [entry["scenario"] for entry in summary["packages"]]
+    if (
+        not scenarios
+        or len(scenarios) != summary["scenarios"]
+        or len(set(scenarios)) != len(scenarios)
+        or len(scenario_ids) != len(scenarios)
+        or set(scenario_ids) != {name.rsplit(" - ", 1)[-1] for name in scenarios}
+        or summary["years"] != YEARS
+        or summary["indicators"] != 81
+        or summary["independent_checks"] != len(scenarios) * len(YEARS) * 81
+    ):
+        raise ValueError(
+            "Expected a complete, independently verified EF/RELICS result grid"
+        )
     for name, expected in summary["outputs_sha256"].items():
         if digest(base / name) != expected:
             raise ValueError(f"Base results changed: {name}")
-    return summary
+    return {**summary, "scenario_ids": scenario_ids}
 
 
 def setup_runtime(output):
@@ -386,8 +401,7 @@ def combine(base, output, registry, years):
     if years != YEARS:
         return
     frames, validations, routes = [], [], []
-    for n in range(1, 5):
-        scenario = f"SPS{n}_bas0"
+    for scenario in base_summary["scenario_ids"]:
         for year in years:
             directory = output / "scenarios" / scenario
             validation = json.loads((directory / f"{year}_validation.json").read_text())
@@ -435,7 +449,15 @@ def combine(base, output, registry, years):
         ["model", "scenario", "region", "year", "impact_category", "unit"],
         as_index=False,
     ).value.sum()
+    expected_totals = (
+        len(base_summary["scenario_ids"])
+        * len(years)
+        * (base_summary["indicators"] + len(registry["methods"]))
+    )
+    if len(totals) != expected_totals:
+        raise ValueError(f"Expected {expected_totals} annual totals, got {len(totals)}")
     totals.to_csv(output / "indicator_totals.csv", index=False)
+    totals.to_parquet(output / "indicator_totals.parquet", index=False)
     original_registry = json.loads((base / "method_registry.json").read_text())
     combined_registry = {
         **registry,
@@ -475,6 +497,7 @@ def combine(base, output, registry, years):
                 "df_final.parquet",
                 "df_final.csv",
                 "indicator_totals.csv",
+                "indicator_totals.parquet",
                 "method_registry.json",
                 "refined_metal_results.parquet",
                 "supply_routes.csv",
@@ -506,8 +529,48 @@ def combine(base, output, registry, years):
     if coverage_path.exists():
         summary["outputs_sha256"]["equipment_coverage.csv"] = digest(coverage_path)
     summary["outputs_sha256"]["provenance.json"] = digest(output / "provenance.json")
-    assert len(combined) == 4 * 7 * 101 * 3 * summary["indicators"]
+    expected_rows = expected_totals * len(base_summary["variables"]) * 3
+    if len(combined) != expected_rows:
+        raise ValueError(f"Expected {expected_rows} contribution rows, got {len(combined)}")
     write_json(output / "completion_summary.json", summary)
+
+
+def calculate_scenario(
+    scenario, package, base, output, methods, years, resume, runtime=None
+):
+    directory = output / "scenarios" / scenario
+    directory.mkdir(parents=True, exist_ok=True)
+    if runtime is None:
+        runtime = setup_runtime(directory)
+    manifest_path = (
+        base / "scenarios" / scenario / f"results_{package.stem}.manifest.json"
+    )
+    manifest = json.loads(manifest_path.read_text())
+    if digest(package) != manifest["calculation"]["working_package_sha256"]:
+        raise ValueError("Package differs from the validated Pathways run")
+    demand_path = manifest_path.with_name(f"results_{package.stem}_demands.csv")
+    demands = pd.read_csv(demand_path, float_precision="round_trip")
+    verify_demands(package, demands)
+    demand_copy = directory / "pathways_demands.csv"
+    if demand_copy.exists() and digest(demand_copy) != digest(demand_path):
+        raise ValueError("Pathways demand file changed")
+    shutil.copy2(demand_path, demand_copy)
+    for year in years:
+        check_path = directory / f"{year}_validation.json"
+        if check_path.exists():
+            if not resume:
+                raise FileExistsError("Existing results require --resume")
+            check = json.loads(check_path.read_text())
+            if not check["passed"] or len(check["checks"]) != len(methods):
+                raise ValueError("Incomplete cached verification")
+            for name, checksum in check["outputs_sha256"].items():
+                if digest(directory / name) != checksum:
+                    raise ValueError("Cached output checksum mismatch")
+        else:
+            calculate_year(
+                package, year, demands, manifest, methods, runtime, directory
+            )
+    return [f"{scenario}/{year}" for year in years]
 
 
 def main():
@@ -526,28 +589,39 @@ def main():
     parser.add_argument(
         "--output", type=Path, default=ROOT / "results/sps_base/refined_metals"
     )
-    parser.add_argument(
-        "--scenarios", nargs="+", default=[f"SPS{n}_bas0" for n in range(1, 5)]
-    )
+    parser.add_argument("--scenarios", nargs="+")
     parser.add_argument("--years", nargs="+", type=int, default=YEARS)
+    parser.add_argument("--workers", type=int, choices=range(1, 5))
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--equipment-coverage", type=Path)
     args = parser.parse_args()
-    if len(set(args.scenarios)) != len(args.scenarios) or not set(args.scenarios) <= {
-        f"SPS{n}_bas0" for n in range(1, 5)
-    }:
-        raise ValueError("Expected distinct SPS baseline scenario names")
     if args.years != sorted(set(args.years)) or not set(args.years) <= set(YEARS):
         raise ValueError("Expected distinct supported years in ascending order")
     base, output = args.base_results.resolve(), args.output.resolve()
-    packages = sorted(args.packages.resolve().glob("*.zip"))
+    base_summary = verify_base(base)
+    base_scenarios = base_summary["scenario_ids"]
+    scenarios = args.scenarios or base_scenarios
+    workers = args.workers or (min(4, len(scenarios)) if len(base_scenarios) > 4 else 1)
+    if len(set(scenarios)) != len(scenarios) or not set(scenarios) <= set(
+        base_scenarios
+    ):
+        raise ValueError(
+            "Select distinct scenarios present in the verified EF/RELICS grid"
+        )
+    candidates = sorted(args.packages.resolve().glob("*.zip"))
+    packages_by_scenario = {}
+    for scenario in base_scenarios:
+        matches = [
+            path for path in candidates if path.stem.endswith(f"-stem-{scenario}")
+        ]
+        if len(matches) != 1:
+            raise ValueError(f"Expected exactly one validated package for {scenario}")
+        packages_by_scenario[scenario] = matches[0]
+    packages = list(packages_by_scenario.values())
     mapping = args.mapping.resolve()
     equipment_coverage = (
         args.equipment_coverage.resolve() if args.equipment_coverage else None
     )
-    if len(packages) != 4:
-        raise ValueError("Expected four SPS baseline packages")
-    verify_base(base)
     output.mkdir(parents=True, exist_ok=True)
     # Sources and the run signature must be fixed before any expensive work.
     runtime = setup_runtime(output)
@@ -597,55 +671,46 @@ def main():
     for name in software["scripts_sha256"]:
         shutil.copy2(ROOT / "dev" / name, snapshot / name)
     progress_path = output / "progress.json"
-    progress = {"status": "running", "started_at": now(), "completed": []}
+    progress = {
+        "status": "running",
+        "started_at": now(),
+        "completed": [],
+        "workers": workers,
+    }
     write_json(progress_path, progress)
     try:
-        for scenario in args.scenarios:
-            package = next(p for p in packages if p.stem.endswith(f"-stem-{scenario}"))
-            directory = output / "scenarios" / scenario
-            directory.mkdir(parents=True, exist_ok=True)
-            manifest_path = (
-                base / "scenarios" / scenario / f"results_{package.stem}.manifest.json"
+        jobs = [
+            (
+                scenario,
+                packages_by_scenario[scenario],
+                base,
+                output,
+                registry["methods"],
+                args.years,
+                args.resume,
             )
-            manifest = json.loads(manifest_path.read_text())
-            if digest(package) != manifest["calculation"]["working_package_sha256"]:
-                raise ValueError("Package differs from the validated Pathways run")
-            demand_path = manifest_path.with_name(f"results_{package.stem}_demands.csv")
-            demands = pd.read_csv(demand_path, float_precision="round_trip")
-            verify_demands(package, demands)
-            demand_copy = directory / "pathways_demands.csv"
-            if demand_copy.exists() and digest(demand_copy) != digest(demand_path):
-                raise ValueError("Pathways demand file changed")
-            shutil.copy2(demand_path, demand_copy)
-            for year in args.years:
-                check_path = directory / f"{year}_validation.json"
-                if check_path.exists():
-                    if not args.resume:
-                        raise FileExistsError("Existing results require --resume")
-                    check = json.loads(check_path.read_text())
-                    for name, checksum in check["outputs_sha256"].items():
-                        if digest(directory / name) != checksum:
-                            raise ValueError("Cached output checksum mismatch")
-                else:
-                    calculate_year(
-                        package,
-                        year,
-                        demands,
-                        manifest,
-                        registry["methods"],
-                        runtime,
-                        directory,
-                    )
-                progress["completed"].append(f"{scenario}/{year}")
+            for scenario in scenarios
+        ]
+        if workers == 1:
+            for job in jobs:
+                progress["completed"].extend(calculate_scenario(*job, runtime=runtime))
                 write_json(progress_path, progress)
+        else:
+            with ProcessPoolExecutor(
+                max_workers=workers, mp_context=get_context("spawn")
+            ) as executor:
+                pending = [executor.submit(calculate_scenario, *job) for job in jobs]
+                for future in as_completed(pending):
+                    progress["completed"].extend(future.result())
+                    write_json(progress_path, progress)
         if sources() != software:
             raise ValueError("Calculation source changed during the run")
-        if len(args.scenarios) == 4:
+        if set(scenarios) == set(base_scenarios):
             combine(base, output, registry, args.years)
         progress.update(
             status=(
                 "complete"
-                if len(args.scenarios) == 4 and args.years == YEARS
+                if set(scenarios) == set(base_scenarios) and args.years == YEARS
                 else "partial"
             ),
             finished_at=now(),

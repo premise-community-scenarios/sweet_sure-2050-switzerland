@@ -12,10 +12,13 @@ import zipfile
 import numpy as np
 import pandas as pd
 from scipy.sparse import coo_matrix
+
 try:
-    from scikits.umfpack import splu
+    from scikits.umfpack import splu as umfpack_splu
 except ImportError:
-    from scipy.sparse.linalg import splu
+    umfpack_splu = None
+
+from scipy.sparse.linalg import splu
 
 
 class MatrixDirectory:
@@ -86,8 +89,14 @@ def audit(path):
             assert len(demand_candidates) == 1, demand_candidates.to_dict("records")
             demand = np.zeros(len(ai))
             demand[int(demand_candidates.iloc[0]["index"])] = 1
-            factorization = splu(matrix)
-            supply = factorization.solve(demand)
+            if umfpack_splu is None:
+                # Transposed orientation limits fill-in for these asymmetric
+                # supply chains. The transpose solve still solves A x = demand.
+                factorization = splu(matrix.T.tocsc())
+                supply = factorization.solve(demand, trans="T")
+            else:
+                factorization = umfpack_splu(matrix)
+                supply = factorization.solve(demand)
             assert np.isfinite(supply).all()
             residual = float(np.max(np.abs(matrix @ supply - demand)))
             assert residual < 1e-7, residual

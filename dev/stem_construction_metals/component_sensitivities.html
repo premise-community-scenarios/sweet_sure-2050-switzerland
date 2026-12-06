@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component sensitivities · SWEET-SURE</title>
+<style>
+__SHARED_STYLE__
+.filters { grid-template-columns: minmax(13rem,1.5fr) repeat(4,minmax(0,1fr)); }
+.case-description { margin: -.1rem 0 1.15rem; max-width: 90ch; }
+.delta-positive { color: #93431b; }
+.delta-negative { color: #006555; }
+.timeline-grid { display: grid; gap: 1rem; }
+.table-scroll th:first-child { white-space: normal; }
+@media (max-width: 820px) { .filters { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .filters { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">SWEET-SURE · Switzerland</div>
+      <h1>Component sensitivities</h1>
+      <p>SPS1–SPS4 · ecoinvent 3.12 cutoff</p>
+    </div>
+    <a class="download" href="__ANNUAL_SCORES__" download>Download annual scores</a>
+  </div>
+  <div class="wrap">__SCORE_NAV__</div>
+</header>
+<main class="wrap">
+  <div class="filters">
+    <label>Equipment variant<select id="case"></select></label>
+    <label>Lifecycle scope<select id="scope"></select></label>
+    <label>Measure<select id="family"></select></label>
+    <label>Material<select id="indicator"></select></label>
+    <label>Display unit<select id="unit">
+      <option value="t">Tonnes</option><option value="kg">Kilograms</option>
+    </select></label>
+  </div>
+  <p class="secondary case-description" id="case-description"></p>
+  <div class="timeline-grid">
+    <section class="panel" aria-labelledby="totals-title">
+      <h2 id="totals-title">Total for the affected equipment</h2>
+      <p class="secondary" id="totals-range"></p>
+      <div class="table-scroll">
+        <table><thead id="totals-head"></thead><tbody id="totals-body"></tbody></table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="cumulative-title">
+      <h2 id="cumulative-title">Cumulative change from baseline</h2>
+      <div class="plot" id="cumulative" role="img" aria-labelledby="cumulative-title"></div>
+    </section>
+    <section class="panel" aria-labelledby="annual-title">
+      <h2 id="annual-title">Annual change from baseline</h2>
+      <div class="plot" id="annual" role="img" aria-labelledby="annual-title"></div>
+    </section>
+  </div>
+  <footer class="notes">
+    <p>Each variant applies to the eligible new equipment in one SPS scenario. Changes are relative to the corresponding equipment in that scenario. Installation years and capacity additions stay fixed.</p>
+    <p>Refined-metal inputs follow selected product boundaries. RELICS extraction follows in-ground resource flows. The separate PV module treatment view compares retired and failed modules on the existing schedule. Manufacturing of replacement components is outside that view.</p>
+    <p id="display-precision"></p>
+  </footer>
+</main>
+<script id="lifecycle-data" type="application/json">__LIFECYCLE_DATA__</script>
+<script>__PLOTLY__</script>
+<script>
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('lifecycle-data').textContent);
+const caseSelect = $('case'), scope = $('scope'), family = $('family'), indicator = $('indicator'), unit = $('unit');
+const colors = ['#0066B0', '#B84D00', '#843F90', '#007D55'];
+const number = new Intl.NumberFormat('en-CH', {maximumSignificantDigits: 5});
+const percent = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+for (const entry of data.cases) caseSelect.add(new Option(entry.label, entry.id));
+$('display-precision').textContent = `Amounts below ${data.displayMinimumKg} kg in magnitude display as zero after aggregation. The annual CSV retains full precision.`;
+
+function chooseIndicator(previous) {
+  const available = data.scores[caseSelect.value][scope.value][family.value];
+  const picked = data.cases.find(entry => entry.id === caseSelect.value);
+  const focus = picked.focus.filter(name => name in available);
+  const other = Object.keys(available).filter(name => !focus.includes(name)).sort();
+  const options = [];
+  for (const [label, names] of [['Materials for this case', focus], ['Other indicators', other]]) {
+    if (names.length === 0) continue;
+    const panel = node('optgroup');
+    panel.label = label;
+    panel.append(...names.map(name => new Option(name, name)));
+    options.push(panel);
+  }
+  indicator.replaceChildren(...options);
+  if (previous in available) indicator.value = previous;
+  $('case-description').textContent = scope.value === 'construction' ? picked.description
+    : 'Apply the CdTe module mass and treatment inventory at the original module retirement and early-failure dates.';
+}
+
+function chooseFamily() {
+  const previous = family.value || 'Refined-metal inputs';
+  family.replaceChildren(...Object.keys(data.scores[caseSelect.value][scope.value]).sort().map(label => new Option(label, label)));
+  if ([...family.options].some(option => option.value === previous)) family.value = previous;
+  chooseIndicator('');
+}
+
+function chooseScope() {
+  const labels = {construction:'Construction', pv_module_treatment:'PV module treatment'};
+  scope.replaceChildren(...Object.keys(data.scores[caseSelect.value]).map(key => new Option(labels[key], key)));
+  scope.disabled = scope.options.length === 1;
+  chooseFamily();
+}
+
+function chart(id, series, label) {
+  Plotly.react(id, series, {
+    height: 390, margin: {l: 74, r: 20, t: 17, b: 60},
+    hovermode: 'x unified', font: {family:'system-ui, sans-serif', color:'#132527'},
+    paper_bgcolor:'transparent', plot_bgcolor:'transparent',
+    legend: {orientation:'h', x:0, y:-.2},
+    xaxis: {tickformat:'d', automargin:true},
+    yaxis: {title:{text:label}, automargin:true, gridcolor:'#e3ece9', zerolinecolor:'#78918c'}
+  }, {responsive:true, displayModeBar:false});
+}
+
+function draw() {
+  const [first, last] = data.years[scope.value];
+  const years = Array.from({length: last - first + 1}, (_, index) => first + index);
+  $('totals-range').textContent = first + '–' + last + ' · ' + scope.selectedOptions[0].text;
+  const scale = unit.value === 't' ? .001 : 1;
+  const material = indicator.value;
+  const results = data.scenarios.map(() => ({years: new Map(), base:0, delta:0}));
+  for (const [i, year, baseline, delta] of data.scores[caseSelect.value][scope.value][family.value][material]) {
+    results[i].years.set(year, delta);
+    results[i].base += baseline;
+    results[i].delta += delta;
+  }
+  const visible = value => Math.abs(value) < data.displayMinimumKg ? 0 : value;
+  const amounts = value => number.format(visible(value) * scale);
+  const header = node('tr');
+  for (const label of ['Scenario', 'Baseline (' + unit.value + ')', 'Variant (' + unit.value + ')',
+                        'Change (' + unit.value + ')', 'Change (%)']) {
+    const cell = node('th', label);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  $('totals-head').replaceChildren(header);
+  $('totals-body').replaceChildren(...results.map(({base, delta}, index) => {
+    const row = node('tr'), scenario = node('th', data.scenarios[index]);
+    scenario.scope = 'row';
+    const amount = node('td', amounts(delta));
+    const ratio = node('td', visible(base) === 0 ? '—' : percent.format(100 * visible(delta) / Math.abs(base)) + '%');
+    amount.className = ratio.className = visible(delta) === 0 ? '' : delta > 0 ? 'delta-positive' : 'delta-negative';
+    row.append(scenario, node('td', amounts(base)), node('td', amounts(base + delta)), amount, ratio);
+    return row;
+  }));
+  const series = cumulative => results.map((result, index) => {
+    let running = 0;
+    const y = years.map(year => {
+      const delta = result.years.get(year) ?? 0;
+      running += delta;
+      return visible(cumulative ? running : delta) * scale;
+    });
+    return {x:years, y, type:'scatter', mode:'lines', name:data.scenarios[index],
+            line:{width:4, color:colors[index]}, hovertemplate:'%{y:,.5g} ' + unit.value + '<extra>' + data.scenarios[index] + '</extra>'};
+  });
+  const label = material + ' (' + unit.value + ')';
+  chart('annual', series(false), label);
+  chart('cumulative', series(true), label);
+}
+
+caseSelect.addEventListener('change', () => { chooseScope(); draw(); });
+scope.addEventListener('change', () => { chooseFamily(); draw(); });
+family.addEventListener('change', () => { chooseIndicator(indicator.value); draw(); });
+[indicator, unit].forEach(control => control.addEventListener('change', draw));
+chooseScope();
+draw();
+</script>
+</body>
+</html>

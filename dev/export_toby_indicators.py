@@ -94,11 +94,12 @@ def read_registry(reference):
     return known.drop(columns="_merge")
 
 
-def dense_results(frame, variables, years, scenario):
+def dense_results(frame, variables, years, scenario, units=None):
     """Include zero-valued series instead of leaving old platform values ambiguous."""
+    units = UNITS if units is None else units
     keys = ["variable", "year", "impact_category", "location"]
     expected = pd.MultiIndex.from_product(
-        [variables, years, UNITS, LOCATIONS], names=keys
+        [variables, years, units, LOCATIONS], names=keys
     )
     if frame.duplicated(keys).any():
         raise ValueError("Duplicate indicator coordinates")
@@ -108,7 +109,7 @@ def dense_results(frame, variables, years, scenario):
         or set(frame.scenario) != {scenario}
     ):
         raise ValueError("Unexpected scenario coordinates")
-    if not frame.unit.eq(frame.impact_category.map(UNITS)).all():
+    if not frame.unit.eq(frame.impact_category.map(units)).all():
         raise ValueError("Unexpected indicator units")
     values = frame.set_index(keys).value
     if len(values.index.difference(expected)):
@@ -120,7 +121,7 @@ def dense_results(frame, variables, years, scenario):
     dense["region"] = "CH"
     dense["model"] = "remind"
     dense["scenario"] = scenario
-    dense["unit"] = dense.impact_category.map(UNITS)
+    dense["unit"] = dense.impact_category.map(units)
     before = frame.groupby(["year", "impact_category"]).value.sum().sort_index()
     after = dense.groupby(["year", "impact_category"]).value.sum().sort_index()
     pd.testing.assert_series_equal(
@@ -132,17 +133,21 @@ def dense_results(frame, variables, years, scenario):
 def write_prem1(frame, path):
     if list(frame.columns) != PREM1_COLUMNS:
         raise ValueError("Wrong prem1 column order")
-    for column in frame.select_dtypes(include="object"):
-        if frame[column].str.contains(r"[,\r\n]", regex=True).any():
+    if frame.isna().any().any() or frame[PREM1_COLUMNS[:-2]].eq("").any().any():
+        raise ValueError("Missing required prem1 fields")
+    upload = frame.copy()
+    for column in upload.select_dtypes(include="object"):
+        upload[column] = upload[column].str.replace(",", ";", regex=False)
+        if upload[column].str.contains(r"[\r\n]", regex=True).any():
             raise ValueError(f"Toby forbids delimiters in text fields: {column}")
-    if not np.isfinite(frame.value).all():
+    if not np.isfinite(upload.value).all():
         raise ValueError("Nonfinite indicator values")
-    frame.to_csv(
+    upload.to_csv(
         path, index=False, encoding="latin-1", float_format="%.16e", lineterminator="\n"
     )
     restored = pd.read_csv(path, encoding="latin-1", float_precision="round_trip")
     pd.testing.assert_frame_equal(
-        frame.reset_index(drop=True), restored, check_exact=True, check_dtype=False
+        upload.reset_index(drop=True), restored, check_exact=True, check_dtype=False
     )
 
 
@@ -166,6 +171,7 @@ def export(batch, reference, output, selected=None):
     (output / "review_by_scenario").mkdir(exist_ok=True)
     frames, checks = [], []
     parameter_map = None
+    batch_units = None
     entries = [
         e for e in inputs["packages"] if not selected or e["scenario"] in selected
     ]
@@ -188,13 +194,28 @@ def export(batch, reference, output, selected=None):
         if sha256(folder / f"{stem}.gzip") != manifest["raw_sha256"]:
             raise ValueError("Raw result checksum mismatch")
         years = manifest["calculation"]["years"]
-        if years != inputs["years"] or len(verification["checks"]) != len(years) * len(
-            UNITS
-        ):
+        if years != inputs["years"]:
             raise ValueError("Incomplete year/indicator verification")
         frame = pd.read_parquet(folder / f"{stem}_indicators.parquet")
+        unit_counts = frame.groupby("impact_category").unit.nunique()
+        if unit_counts.empty or not unit_counts.eq(1).all():
+            raise ValueError(f"Ambiguous units by impact category: {scenario}")
+        units = frame.groupby("impact_category").unit.first().to_dict()
+        verified_methods = {row["method"] for row in verification["checks"]}
+        calculated_methods = set(manifest["calculation"]["methods"])
+        if (
+            len(verification["checks"]) != len(years) * len(calculated_methods)
+            or verified_methods != calculated_methods
+        ):
+            raise ValueError("Incomplete year/indicator verification")
+        if batch_units is None:
+            batch_units = units
+        elif batch_units != units:
+            raise ValueError(f"Indicator set changed between scenarios: {scenario}")
         expected_scenario = manifest["package_build"]["pathway"] + " - " + scenario
-        dense = dense_results(frame, manifest["variables"], years, expected_scenario)
+        dense = dense_results(
+            frame, manifest["variables"], years, expected_scenario, units=units
+        )
         write_prem1(dense, output / "prem1_by_scenario" / f"{scenario}.csv")
         frames.append(dense)
         mapping = (
@@ -294,12 +315,13 @@ def export(batch, reference, output, selected=None):
         "preview": bool(selected),
         "scenario_count": len(entries),
         "years": inputs["years"],
-        "indicator_count": len(UNITS),
+        "indicator_count": len(batch_units or {}),
         "rows": len(combined),
         "encoding": "ISO-8859-1",
         "columns": PREM1_COLUMNS,
         "float_format": "%.16e",
         "csv_roundtrip_exact": True,
+        "text_commas_replaced_with_semicolons": True,
         "registered_parameter_series": int(parameter_map.registered.sum()),
         "unregistered_parameter_series": len(missing),
         "unregistered_variables": sorted(missing.variable.unique()),
@@ -317,6 +339,7 @@ def export(batch, reference, output, selected=None):
         "The same results are also provided as one CSV per scenario in prem1_by_scenario/.\n"
         "Choose the combined file OR the per-scenario files, not both.\n"
         "Files are Latin-1, comma separated, with headers and 17 significant digits.\n"
+        "Commas within text labels are replaced with semicolons as Toby requests.\n"
         "Columns: " + ", ".join(PREM1_COLUMNS) + "\n\n"
         "Values are annual, scenario-weighted final-energy impacts for CH.\n"
         "Location identifies inventory contributions: CH, EU wo CH, RoW.\n"

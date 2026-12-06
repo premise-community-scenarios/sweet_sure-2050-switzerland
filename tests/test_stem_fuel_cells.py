@@ -8,6 +8,36 @@ from openpyxl import Workbook
 from dev import stem_fuel_cells as fc
 
 
+def test_district_chp_interpolates_output_and_fuel_before_efficiency():
+    rows = []
+    for technology in fc.DISTRICT_GAS_CHP:
+        heat = f"District heating|CHP|Gas|{technology}"
+        items = {
+            f"Electricity generation|Gas|{technology}": (1.0, 4.0),
+            f"Heat generation from CHPs and heat plants|{heat}": (1.0, 4.0),
+            f"Fuel input for electricity generation|Gas|{technology}": (2.0, 5.0),
+            f"Fuel input for heat generation from CHPs and heat plants|{heat}": (2.0, 5.0),
+        }
+        for variable, (early, late) in items.items():
+            rows.append(
+                {
+                    "model": "STEM",
+                    "scenario": "test",
+                    "region": "CH",
+                    "variables": variable,
+                    "unit": "PJ/yr.",
+                    2040: early,
+                    2050: late,
+                }
+            )
+    source = pd.DataFrame(rows)
+    result = fc.add_district_gas_chp_efficiencies(source).set_index("variables")
+    for variable, balance in fc.district_gas_chp_balances(source).items():
+        assert result.loc[variable, 2040] == pytest.approx(0.5)
+        assert result.loc[variable, 2050] == pytest.approx(0.8)
+        assert fc.district_gas_chp_efficiency(balance, 2045) == pytest.approx(5 / 7)
+
+
 def frame():
     return pd.DataFrame(
         [
@@ -75,11 +105,23 @@ def test_recovers_physical_efficiency_and_conserves_allocated_fuel():
 
 
 @pytest.mark.parametrize(
-    "e,h,f", [(1, 0, 0), (0, 0, 1), (-1, 1, 2), (1, 1, np.nan), (1, np.inf, 2)]
+    "e,h,f", [(1, 0, 0), (-1, 1, 2), (1, 1, np.nan), (1, np.inf, 2)]
 )
-def test_invalid_or_unallocatable_source_balances_fail(e, h, f):
+def test_invalid_source_balances_fail(e, h, f):
     with pytest.raises(ValueError):
         fc.recovered_values(np.array([e]), np.array([h]), np.array([f]))
+
+
+def test_fuel_without_output_is_preserved_separately():
+    residual = 1.4919150475137004e-6
+    result = fc.add_derived_series(
+        frame(), {"electricity": [0, 5.7], "heat": [0, 2.3], "fuel": [residual, 10]}
+    )
+    rows = result.set_index("variables")
+    assert rows.loc[fc.UNALLOCATED_FUEL, 2020] == residual
+    for variable in (fc.FUEL_E, fc.FUEL_H, fc.EFFICIENCY):
+        assert rows.loc[variable + fc.RECOVERED, 2020] == 0
+    assert fc.validate_recovered_series(result)[0]["active_years"] == 1
 
 
 def test_cache_output_must_reconcile_to_export():
