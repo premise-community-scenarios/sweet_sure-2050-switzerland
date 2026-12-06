@@ -1,0 +1,739 @@
+# A rating is per bundle. Each activity contributes one reference unit unless
+# component_quantities gives an explicit amount for that activity.
+# matched = physical basis documented; proxy = chosen representative technology;
+# needs_basis = identified equipment with unresolved conversion; partial = missing scope.
+equipment:
+  diesel_hybrid_lorry_heavy:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_lorry_heavy/diesel_hybrid_lorry_heavy.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 26 t diesel-hybrid lorry v1.0.1. Count one first build per heavy-duty addition. Remove maintenance and both retirement exchanges. Use the CLIC replacement model to keep one 76.496 kg lead-acid starter battery and 63.537 kg of the NMC622 traction-battery manufacturing proxy.'
+  diesel_hybrid_lorry_light:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_lorry_light/diesel_hybrid_lorry_light.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 3.5 t diesel-hybrid lorry v1.0.1. Count one first build per light-duty addition. Remove maintenance and both retirement exchanges. Retain the archived 24.149 kg NMC622 manufacturing proxy and reduce the lead-acid battery purchase to one 24.350 kg first-fit battery using the source replacement model.'
+  diesel_hybrid_coach_mini:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_coach_mini/diesel_hybrid_coach_mini.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved scaled proxy using CLIC 13 m single-deck diesel-hybrid coach v1.0.1 and the 8.475 m Otokar Navigo T 8 length. Count one first build per Mini coach addition. Scale the frame and its lightweighting adjustment by 8.475/13 and recalculate assembly from the net frame mass reduction. Retain the CLIC hybrid drivetrain and 9.4 kWh battery as proxies. Exclude maintenance and coach and battery retirement.'
+  diesel_hybrid_coach_midi:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_coach_midi/diesel_hybrid_coach_midi.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved scaled proxy using CLIC 13 m single-deck diesel-hybrid coach v1.0.1 and the 9.48 m TEMSA MD9 length. Count one first build per Midi coach addition. Scale the frame and its lightweighting adjustment by 9.48/13. Recalculate assembly from the net frame mass reduction. Retain the CLIC hybrid drivetrain and 9.4 kWh battery as proxies. Exclude maintenance and coach and battery retirement.'
+  diesel_hybrid_coach_mega:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_coach_mega/diesel_hybrid_coach_mega.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 13 m double-deck diesel-hybrid coach, EURO-VI, v1.0.1, as the higher-capacity Mega proxy. Count one first build per coach addition. Preserve the archived manufacturing exchanges, including the 10.6 kWh battery, electric powertrain, inverter and distribution unit. Remove maintenance, coach retirement and retirement embedded in the battery supply. Resolve suppliers in each ecoinvent 3.12 cutoff scenario database.'
+  diesel_hybrid_coach_maxi:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_coach_maxi/diesel_hybrid_coach_maxi.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 13 m single-deck diesel-hybrid coach, EURO-VI, v1.0.1. Count one first build per Maxi coach addition. Preserve the archived manufacturing exchanges, including the 9.4 kWh battery, electric powertrain, inverter and distribution unit. Remove maintenance, coach retirement and retirement embedded in the battery supply. Resolve suppliers in each ecoinvent 3.12 cutoff scenario database.'
+  diesel_hybrid_bus_mega:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_bus_mega/diesel_hybrid_bus_mega.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 18 m articulated diesel-hybrid urban bus, EURO-VI, v1.0.1. Count one first build per Mega addition. Preserve the archived manufacturing exchanges, including the 8.3 kWh battery, electric powertrain, inverter and distribution unit. Remove maintenance, bus retirement and retirement embedded in the battery supply. Resolve suppliers in each ecoinvent 3.12 cutoff scenario database.'
+  diesel_hybrid_bus_midi:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_bus_midi/diesel_hybrid_bus_midi.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 9 m diesel-hybrid midibus, EURO-VI, v1.0.1. Count one first build per Midi addition. Preserve the archived manufacturing exchanges, including the 4.12 kWh battery, electric powertrain, inverter and distribution unit. Remove maintenance, bus retirement and retirement embedded in the battery supply. Resolve suppliers in each ecoinvent 3.12 cutoff scenario database.'
+  diesel_hybrid_bus_maxi:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_bus_maxi/diesel_hybrid_bus_maxi.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC 13 m single-deck diesel-hybrid urban bus, EURO-VI, v1.0.1. Count one first build per Maxi addition. Preserve the archived manufacturing exchanges including the 7 kWh battery, electric powertrain, inverter and distribution unit. Remove maintenance, vehicle retirement and retirement embedded in the battery supply. Resolve suppliers in each ecoinvent 3.12 cutoff scenario database.'
+  gasoline_hybrid_small:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_hybrid_small/gasoline_hybrid_small.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Small conventional gasoline hybrid, EURO-6d, v1.0.1 at 79.615 kW. Use one vehicle per addition. Retains first-fit traction powertrain and 20.567 kg NMC622 proxy pack with zero replacements. Removes explicit vehicle retirement and attributed retirement embedded in the glider, dry combustion equipment and auxiliary battery. Scenario-specific linked suppliers are retained. The flattened glider excludes its direct factory biosphere flows, which are outside the refined-metal demand calculation.'
+  gasoline_hybrid_mini:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_hybrid_mini/gasoline_hybrid_mini.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Mini conventional gasoline hybrid, EURO-6d, v1.0.1 at 56.606 kW. Use one vehicle per addition, with the archived 37.745 kg traction powertrain and one 12.990 kg NMC622 proxy pack. Removes vehicle and component retirement and retains factory scrap and scenario supplier links. The flattened glider excludes its direct factory biosphere flows, which are outside the refined-metal demand calculation.'
+  gasoline_hybrid_medium:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_hybrid_medium/gasoline_hybrid_medium.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Medium conventional gasoline hybrid, EURO-6d, v1.0.1 at 130.483 kW. Use one vehicle per addition, with the archived 61.755 kg traction powertrain and one 24.897 kg NMC622 proxy pack. Removes vehicle and component retirement and retains factory scrap and scenario supplier links. The flattened glider excludes its direct factory biosphere flows, which are outside the refined-metal demand calculation.'
+  gasoline_hybrid_large:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_hybrid_large/gasoline_hybrid_large.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Large conventional gasoline hybrid, EURO-6d, v1.0.1 at 148.312 kW. Use one vehicle per addition, with the archived 67.549 kg traction powertrain and one 35.722 kg NMC622 proxy pack. Removes vehicle and component retirement and retains factory scrap and scenario supplier links. The flattened glider excludes its direct factory biosphere flows, which are outside the refined-metal demand calculation.'
+  gasoline_mild_hybrid_large:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_mild_hybrid_large/gasoline_mild_hybrid_large.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved existing Large gasoline car body and engine with the 250 kW Audi A7 55 TFSI 48 V architecture. Use one vehicle per addition. Retain the 12 V starter and lead-acid battery. Deduct the conventional alternator and its manufacturing scrap. Include the 8.92 kg 446 Wh pack, a 10 kg starter-generator and inverter analogue, 2.5 kg converter and estimated 48 V cable. Cell chemistry and starter-generator materials are proxies. Coolant pump and belt-tensioner differences, retirement and direct glider factory emissions are outside the quantified scope.'
+  gasoline_mild_hybrid_mini:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_mild_hybrid_mini/gasoline_mild_hybrid_mini.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved existing Mini gasoline car body and engine with the 51.5 kW Fiat Panda Hybrid system. Count one vehicle. Deduct the conventional alternator and its manufacturing scrap, and keep the lead-acid service battery and separate starter. Use one 12 V 11 Ah pack estimated at 2.64 kg using a complete-pack energy-density proxy, a 9 kg Valeo-family starter-generator including electronics, and estimated cable. Cell chemistry and machine materials are proxies. Assist magnets and belt or tensioner differences remain unquantified.'
+  gasoline_mild_hybrid_small:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_mild_hybrid_small/gasoline_mild_hybrid_small.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved Small gasoline car with the 92 kW Ford Fiesta EcoBoost Hybrid electrical architecture. Count one vehicle. Deduct the conventional alternator and its manufacturing scrap. Keep the lead-acid service battery and separate starter. Add a 6 kg 48 V pack, a 10 kg starter-generator and inverter, a 2.5 kg converter, and estimated wiring. The hardware masses, pack chemistry and starter-generator materials use comparable components. Belt and tensioner changes remain unquantified.'
+  gasoline_mild_hybrid_medium:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: gasoline_mild_hybrid_medium/gasoline_mild_hybrid_medium.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved Medium gasoline car with the 114 kW Ford Fiesta EcoBoost Hybrid electrical architecture. Count one vehicle. Remove the alternator and associated manufacturing scrap using the Medium car engine coefficient. Keep the lead-acid service battery and separate starter. Share the Small recipe for the 6 kg 48 V pack, 10 kg starter-generator and inverter, 2.5 kg converter and estimated wiring. Masses and materials use component analogues, and belt and tensioner changes remain unquantified.'
+  diesel_mild_hybrid_mini:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_mild_hybrid_mini/diesel_mild_hybrid_mini.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC Mini diesel body and engine with the 50 kW Citroën C3 e-HDi 70 micro-hybrid system. Count one initial vehicle. Remove the full-hybrid hardware and conventional alternator, and retain the 12 V battery and starter. Add a 9 kg starter-alternator, 0.52 kg supercapacitor cells, 0.5 kg booster electronics and estimated wiring. Component masses and materials use analogues. Separate diesel aftertreatment and belt and tensioner changes remain unquantified.'
+  diesel_mild_hybrid_small:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_mild_hybrid_small/diesel_mild_hybrid_small.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved Medium diesel car with the 85 kW Kia Sportage 1.6 CRDi 48 V system. Count one initial vehicle. Deduct the conventional alternator and its manufacturing scrap. Retain the base 12 V battery and cold-start motor as proxies. Add a 7.33 kg pack for 0.44 kWh, a 10 kg starter-generator with inverter, a separate 2.5 kg converter and estimated wiring. Component masses and materials use analogues. The inherited engine recipe has no separate diesel aftertreatment inventory.'
+  diesel_mild_hybrid_medium:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_mild_hybrid_medium/diesel_mild_hybrid_medium.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved Medium diesel car with the 110 kW Ford Kuga 2.0 EcoBlue Hybrid 48 V system. Count one initial vehicle. Deduct the conventional alternator and its manufacturing scrap. Retain the base 12 V battery and starter as proxies. Add an estimated 7.5 kg 10 Ah pack, a 10 kg starter-generator with inverter, a separate 2.5 kg converter and estimated wiring. Component masses and materials use analogues. The inherited engine recipe has no separate diesel aftertreatment inventory.'
+  diesel_mild_hybrid_large:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_mild_hybrid_large/diesel_mild_hybrid_large.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved Medium diesel car with the 210 kW Audi A7 50 TDI 48 V system. Count one initial vehicle. Deduct the conventional alternator and its manufacturing scrap. Retain the base 12 V battery and starter. Reuse the gasoline A7 electrical recipe with its 8.92 kg pack, 10 kg starter-generator and inverter, 2.5 kg converter and estimated wiring. The Medium diesel car stands in for the larger body and engine. The inherited engine recipe has no separate diesel aftertreatment inventory.'
+  diesel_hybrid_small:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_small/diesel_hybrid_small.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Small conventional diesel hybrid, EURO-6d, v1.0.1 at 79.630 kW. Count one vehicle, with 45.228 kg of traction powertrain and one 20.567 kg NMC622 proxy pack. Retain factory inputs, scrap and linked scenario suppliers. Exclude vehicle and component retirement and direct glider factory emissions. The shared historical engine materials recipe provides no separate diesel-specific aftertreatment inventory.'
+  diesel_hybrid_mini:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_mini/diesel_hybrid_mini.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Mini conventional diesel hybrid, EURO-6d, v1.0.1 at 56.618 kW. Count one vehicle, with 37.749 kg of traction powertrain and one 12.990 kg NMC622 proxy pack. Retain factory inputs, scrap and linked scenario suppliers. Exclude vehicle and component retirement and direct glider factory emissions. The shared historical engine materials recipe provides no separate diesel-specific aftertreatment inventory.'
+  diesel_hybrid_medium:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_medium/diesel_hybrid_medium.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Medium conventional diesel hybrid, EURO-6d, v1.0.1 at 130.509 kW. Count one vehicle, with 61.763 kg of traction powertrain and one 24.897 kg NMC622 proxy pack. Retain factory inputs, scrap and linked scenario suppliers. Exclude vehicle and component retirement and direct glider factory emissions. The shared historical engine materials recipe provides no separate diesel-specific aftertreatment inventory.'
+  diesel_hybrid_large:
+    status: proxy
+    rating: 1
+    basis: vehicle
+    initial_build_workbook: diesel_hybrid_large/diesel_hybrid_large.xlsx
+    initial_build_scenario_suppliers: true
+    note: 'Approved CLIC carculator Large conventional diesel hybrid, EURO-6d, v1.0.1 at 148.342 kW. Count one vehicle, with 67.559 kg of traction powertrain and one 35.722 kg NMC622 proxy pack. Retain factory inputs, scrap and linked scenario suppliers. Exclude vehicle and component retirement and direct glider factory emissions. The shared historical engine materials recipe provides no separate diesel-specific aftertreatment inventory.'
+  nuclear: {status: proxy, rating: 1000, basis: MWe, activities: [['nuclear power plant construction, pressure water reactor, 1000MW', CH]], note: '1 GW PWR construction proxy. Confirm that the reported early nuclear additions represent new construction or replacement.'}
+  river: {status: matched, rating: 3570, basis: MWe, activities: [['hydropower plant construction, run-of-river', CH]], note: 'Swiss fleet basis from the provider comment and Premise November 30 hydro capacity audit (SFOE 2000).'}
+  reservoir: {status: matched, rating: 9130, basis: MWe, activities: [['hydropower plant construction, reservoir, alpine region', RER]], note: 'Provider documents 52 Swiss reservoir plants with 9,130 MW. Copper in generators is outside this legacy inventory.'}
+  pumped:
+    status: proxy
+    rating: 900
+    basis: MWe
+    initial_build_workbook: nant_de_drance/nant_de_drance_900_mw.xlsx
+    note: 'Approved incremental 900 MW Nant de Drance construction proxy. Includes six reversible pump-turbine and motor-generator sets, plant electrical equipment, the dedicated Châtelard cable and new civil works, including the dam raising. The original dams and reservoirs are outside scope. Civil reinforcement beyond the machine hall and several equipment material mixes are engineering estimates.'
+  wind: {status: matched, rating: 2, basis: MWe, activities: [['wind turbine construction, 2MW, onshore', GLO], ['wind turbine network connection construction, 2MW, onshore', RoW]], note: 'One 2 MW reference turbine plus its grid connection, as in the Swiss 1–3 MW turbine inventory.'}
+  geothermal: {status: matched, rating: 5.5, basis: MWe, activities: [['geothermal power plant construction', CH, 'geothermal power plant, 5.5MWel']], note: 'Provider used by the Swiss deep geothermal activity. Rating is stated in the reference product.'}
+  caes: {status: matched, rating: 200, basis: MWe, activities: [['compressed air energy storage plant construction, 200 MW electrical', RoW]], note: 'Gas-assisted 200 MW construction used by the Swiss CAES activity.'}
+  battery: {status: needs_basis, rating: 1, basis: kWh_storage, activities: [['battery capacity supply, Li-ion MIX, static, ecoinvent 3.12', GLO]], note: 'Confirm battery duration for each STEM power category and define inverter and site hardware. Demand in kWh is added MW times 1,000 times duration in hours.'}
+  battery_central_lfp: &battery_four_hour_lfp
+    status: partial
+    partial_conversion_approved: true
+    rating: 1
+    basis: MWe
+    activities: [['market for battery, Li-ion, LFP, rechargeable', GLO]]
+    component_quantities:
+      'market for battery, Li-ion, LFP, rechargeable': 34553.1914893617
+    note: 'Approved pack-only proxy for large and medium centralized storage. Assume 4 hours of nameplate storage per MWe, using the utility-scale ATB four-hour archetype as context. Per MWe: 4,000 kWh × 203 kg / 23.5 kWh from the ecoinvent LFP provider comments. This covers initial packs. Bidirectional inverter and site equipment remain outside this bundle.'
+  battery_services_lfp:
+    <<: *battery_four_hour_lfp
+    note: 'Approved pack-only proxy for service-sector storage. Assume 4 hours of nameplate storage per MWe, using the ATB commercial four-hour reference as context. Per MWe: 4,000 kWh × 203 kg / 23.5 kWh from the ecoinvent LFP provider comments. This covers initial packs. Bidirectional inverter and site equipment remain outside this bundle.'
+  battery_industry_lfp:
+    <<: *battery_four_hour_lfp
+    note: 'Approved pack-only proxy for industrial storage. Assume 4 hours of nameplate storage per MWe, using the ATB commercial and industrial four-hour reference as context. Per MWe: 4,000 kWh × 203 kg / 23.5 kWh from the ecoinvent LFP provider comments. This covers initial packs. Bidirectional inverter and site equipment remain outside this bundle.'
+  battery_residential_lfp:
+    <<: *battery_four_hour_lfp
+    component_quantities:
+      'market for battery, Li-ion, LFP, rechargeable': 21595.744680851065
+    note: 'Approved pack-only proxy for single-family and multifamily residential storage. Assume 2.5 hours of nameplate storage per MWe, using the ATB 5 kW / 12.5 kWh residential reference. Per MWe: 2,500 kWh × 203 kg / 23.5 kWh from the ecoinvent LFP provider comments. Inverter and installation hardware are outside the pack bundle.'
+  pv_utility: {status: matched, rating: 10, basis: MWp, activities: [['photovoltaic installation construction, 10 mw, ground-mounted, single-crystalline silicon, panel, on open ground', GLO]], note: '10 MWp single-crystalline ground system used by the Swiss large-scale scenario. Treat STEM solar capacity as peak DC power for this mapping.'}
+  pv_commercial: {status: proxy, rating: 0.25, basis: MWp, activities: [['photovoltaic installation construction, 250 kwp, flat-roof, single-crystalline silicon, panel, mounted, on roof', GLO]], note: 'Representative commercial roof system. Revisit the panel and mounting mix if required.'}
+  pv_domestic: {status: proxy, rating: 0.01, basis: MWp, activities: [['photovoltaic installation construction, 10 kwp, slanted-roof, single-crystalline silicon, panel, mounted, on roof', CH]], note: 'Representative residential roof system. Revisit the panel and mounting mix if required.'}
+  ccgt: {status: matched, rating: 400, basis: MWe, activities: [['gas power plant construction, combined cycle, 400MW electrical', RER]], note: 'Construction used directly by the Swiss CCGT inventory.'}
+  ocgt: {status: matched, rating: 10, basis: MWe, activities: [['gas turbine construction, 10MW electrical', RER]], note: 'Construction used directly by the Swiss open-cycle 10 MW inventory.'}
+  ccgt_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 366
+    basis: MWe
+    activities: [['market for gas power plant, combined cycle, 400MW electrical', GLO]]
+    note: 'Approved conversion for the combined-cycle construction portion. The CLIC CCS operating inventory links the global 400 MW-class plant market and documents 366 MWe net output. Its amortized construction exchange and documented operating hours and lifetime imply about 419 MWe. Use the explicit design rating. Capture, transport and storage construction remain outside the current bundle. Source: https://clic.psi.ch/datasets/electricity-production-at-natural-gas-fired-combined-cycle-power-plant-post-pipeline-200km-storage-1000m/versions/1.0.0/'
+  gas_chp: {status: matched, rating: 1, basis: MWe, activities: [['heat and power co-generation unit construction, 1MW electrical, common components for heat+electricity', RER], ['heat and power co-generation unit construction, 1MW electrical, components for electricity only', RER], ['heat and power co-generation unit construction, 1MW electrical, components for heat only', RER]], note: 'Three complementary construction activities for one CHP unit. Count once against electrical capacity.'}
+  gas_chp_small: {status: matched, rating: 0.16, basis: MWe, activities: [['heat and power co-generation unit construction, 160kW electrical, common components for heat+electricity', RER], ['heat and power co-generation unit construction, 160kW electrical, components for electricity only', RER], ['heat and power co-generation unit construction, 160kW electrical, components for heat only', RER]], note: 'The mapped Swiss gas and biogas gas-engine inventories use the same 160 kWe construction bundle. Count each plant once.'}
+  gas_chp_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 92.59259259259258
+    basis: MWe
+    activities: [['gas power plant construction, 100MW electrical', RER]]
+    note: 'Approved industrial gas CHP with CCS conversion for the base plant. The operating inventory links the 100 MWe conventional steam CHP via 1.08 kWh of base generation per net kWh. At fixed fuel throughput, divide 100 MWe by 1.08 to infer 92.6 MWe net. This uses the explicit equipment rating. Capture, transport and storage equipment are unquantified. Count shared construction once across heat and electricity.'
+  gas_fuel_cell_district: &gas_sofc_125kw
+    status: proxy
+    rating: 0.125
+    basis: MWe
+    activities: [['fuel cell production, solid oxide, 125kW electrical, future', CH]]
+    note: 'Approved construction proxy for the STEM district-heating natural gas fuel-cell route. The Swiss solid oxide fuel cell inventory provides 125 kWe with one stack, inverters and heating equipment. The STEM operating model uses a gas engine proxy. The original ecoinvent report by Primas (2007), section 3.7, includes reformer stainless steel in the aggregate materials. Review retirement exchanges before initial-construction scoring.'
+  gas_fuel_cell_industry:
+    <<: *gas_sofc_125kw
+    note: 'Approved industrial natural gas fuel-cell CHP proxy at 125 kWe per Swiss solid oxide fuel-cell unit. The package includes one stack, inverters and heating equipment. Primas (2007), section 3.7, includes reformer stainless steel in the aggregate materials. The STEM operating model uses a gas engine proxy. Review retirement exchanges before scoring initial construction.'
+  gas_fuel_cell_micro_chp:
+    status: proxy
+    rating: 0.001
+    basis: MWe
+    initial_build_workbook: services_sofc/services_sofc_1_kwe.xlsx
+    note: 'Approved for single-family and multi-family homes and as a services-sector proxy at 1 kWe per package. Staffell, Ingram and Kendall (2012) supply the materials for one stack, gas reformer, desulphuriser and balance of plant. The household design excludes the auxiliary boiler, tank, spare stacks and end-of-life. Linear scaling may overestimate auxiliary materials where larger installations share equipment. The workbook documents precursor conversions and the assumed chromium alloy grade.'
+  hydrogen_fuel_cell_industry:
+    status: proxy
+    rating: 2
+    basis: MWe
+    initial_build_workbook: industrial_hydrogen_pem/industrial_hydrogen_pem_2_mwe.xlsx
+    note: 'Approved DEMCOPEM-based industrial hydrogen CHP proxy, normalized to 2 MWe net. Counts 336 installed stacks, six 360 kW inverters and four on-site heat-exchanger duties. Estimate materials from plant configuration, HTWOL and ecoinvent equipment proxies. Existing host heat and cooling utilities, spares and system retirement are outside scope.'
+  hydrogen_fuel_cell_district:
+    status: proxy
+    rating: 0.1
+    basis: MWe
+    initial_build_workbook: district_hydrogen_pem/district_hydrogen_pem_100_kwe.xlsx
+    note: 'Approved district-heating proxy using the HTWOL stationary PEM preset and equipment sizing. Use 124 kW gross for 100 kW net based on the LBNL 100 kWe CHP design allowance. Count the initial stacks, shared balance of plant and one on-site heat-recovery exchanger. District heating pipes, hydrogen supply, replacements and plant retirement are outside scope.'
+  hydrogen_fuel_cell_services:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.001
+    basis: MWe
+    activities: [['fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell system, 1 kWe, proton exchange membrane (PEM)']]
+    initial_build_inputs:
+      'fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)':
+        'fuel cell stack production, 1 kWe, proton exchange membrane (PEM)': [5.2631578947368425, 1]
+    note: 'Approved services-sector construction proxy. Expand the 1 kWe PEM assembly that supplies the Swiss operating dataset and retain one initial stack and one balance-of-plant unit. The original 20,000-hour inventory includes 5.263 stacks. Building-side heat recovery and shared installation equipment are unquantified. Scale the module linearly with electrical capacity.'
+  oil_peak: {status: proxy, rating: 500, basis: MWe, activities: [['oil power plant construction, 500MW', RER]], note: 'Regional oil plant from the electricity inventory. Confirm whether peak installations are smaller engines.'}
+  oil_chp_industry: &oil_chp_500mw
+    status: partial
+    partial_conversion_approved: true
+    rating: 500
+    basis: MWe
+    activities: [['market for oil power plant, 500MW', GLO]]
+    note: 'Approved base construction proxy for industrial oil CHP. The Swiss operating inventory links the global 500 MWe oil power plant market. Its 1.1719882e-11 units/kWh, 30-year lifetime and 65% utilization imply about 499.5 MWe. Apply the documented 500 MWe reference linearly to smaller additions. Dedicated heat-recovery equipment is unquantified. Count shared construction once and review retirement exchanges before initial-construction scoring. Source: https://ecoquery.ecoinvent.org/3.11/undefined/dataset/108657'
+  oil_chp_district:
+    <<: *oil_chp_500mw
+    note: 'Approved base construction proxy for district-heating oil CHP. The Swiss operating inventory links the same global 500 MWe oil power plant market as industrial oil CHP. Apply the 500 MWe reference linearly to the small reported additions. Dedicated heat-recovery equipment and the district heating network are unquantified. Count shared construction once and review retirement exchanges before initial-construction scoring. Source: https://ecoquery.ecoinvent.org/3.11/undefined/dataset/108657'
+  waste_chp_industry:
+    status: partial
+    partial_conversion_approved: true
+    rating: 2.517638929908579
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved industrial waste CHP conversion for the incinerator and steam boiler. Apply the common 2025 STEM electrical efficiency of 6.1973% to a mixed-waste LHV of 11.7 MJ/kg, throughput of 100,000 tonnes per year and 8,000 operating hours per year. This yields 2.52 MWe per plant. Turbine and generator materials are unquantified. Review retirement exchanges and check overlap with industrial waste heat before combining scores.'
+  waste_chp_district:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1.7426672696220074
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved revision for district-heating waste CHP incinerator and steam boiler. Use 11.7 MJ/kg mixed-waste LHV, 100,000 tonnes per year and 8,000 operating hours per year. Apply the 4.2896% harmonic mean of STEM electrical efficiency on total CHP fuel, weighted by reported electrical capacity additions across all four baselines in 2025–2050. This preserves the pooled incinerator-equivalent demand and gives 1.743 MWe per plant. Turbine and generator materials and the district heat network are unquantified. Count shared construction once and review retirement exchanges before scoring.'
+  waste_power_only:
+    status: partial
+    partial_conversion_approved: true
+    rating: 14.521688746506744
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved electricity-only conversion for the incinerator and steam boiler. Apply STEM electrical efficiency of 35.7457% to Swiss mixed-waste LHV of 11.7 MJ/kg, throughput of 100,000 tonnes per year and 8,000 operating hours per year. The resulting design proxy is 14.52 MWe per plant. Turbine and generator materials are unquantified. Review retirement exchanges before scoring initial construction. LHV source: https://www.lcaforum.ch/inventories/Hintergrund/Doka_2013-ecoinvent_MSWI_updateLCI.pdf#page=21'
+  waste_chp_industry_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 1.8456652587430804
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved full-rebuild case for industrial waste CHP with CCS. Apply 2050 STEM electrical efficiency of 4.5432% on combined CHP fuel input, mixed-waste LHV of 11.7 MJ/kg, throughput of 100,000 tonnes per year and 8,000 operating hours per year. This yields 1.846 MWe per incinerator. Converting an existing plant would reuse part of this construction. Turbine, generator, capture, transport and storage equipment are unquantified. Check overlap with industrial waste heat before combining results.'
+  waste_chp_district_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 2.19375
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved full-rebuild case for district-heating waste CHP with CCS. Apply STEM 2050 electrical efficiency of 5.4% on combined CHP fuel input, mixed-waste LHV of 11.7 MJ/kg, throughput of 100,000 tonnes per year and 8,000 operating hours per year. This yields 2.194 MWe per incinerator. Converting an existing plant would reuse part of this construction. Turbine, generator, capture, transport and storage equipment are unquantified. Count shared construction once across heat and electricity.'
+  waste_power_only_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 13.869479044172612
+    basis: MWe
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved full-rebuild case for electricity-only waste incineration with CCS. Apply the 2050 STEM electrical efficiency of 34.1403% to mixed-waste LHV of 11.7 MJ/kg, throughput of 100,000 tonnes per year and 8,000 operating hours per year. This yields 13.87 MWe per incinerator. Converting an existing plant would reuse part of this construction. Turbine, generator, capture, transport and storage equipment are unquantified. Review retirement exchanges before scoring initial construction.'
+  wood_chp_small: {status: proxy, rating: 0.003, basis: MWe, activities: [['stirling heat and power co-generation unit construction, 3kW electrical, wood pellet, future', CH]], note: '3 kWe pellet Stirling installation as a proxy for small wood CHP.'}
+  wood_chp_industry: {status: matched, rating: 0.2, basis: MWe, activities: [['heat and power co-generation unit construction, organic Rankine cycle, 200kW electrical', GLO], ['furnace production, wood chips, with silo, 1000kW', CH], ['market for dust collector, electrostatic precipitator, for industrial use', GLO]], note: 'The Swiss industrial CHP links all three items once per plant. Use 200 kWe from the ORC, rather than the operating dataset nameplate in kW of unspecified basis.'}
+  wood_chp_district: {status: matched, rating: 1, basis: MWe, activities: [['heat and power co-generation unit construction, organic Rankine cycle, 1000kW electrical', GLO], ['furnace production, wood chips, with silo, 5000kW', CH], ['market for dust collector, electrostatic precipitator, for industrial use', GLO]], note: 'Three corresponding Swiss district CHP construction inputs, one of each per 1 MWe ORC.'}
+  wood_chp_ccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.9090909090909091
+    basis: MWe
+    activities: [['market for heat and power co-generation unit, organic Rankine cycle, 1000kW electrical', GLO], ['furnace production, wood chips, with silo, 5000kW', CH], ['market for dust collector, electrostatic precipitator, for industrial use', GLO]]
+    note: 'Approved base-plant conversion for industrial wood CHP with CCS. The original CCS operating inventory uses 1.10 kWh of base generation per net kWh. At fixed fuel throughput, the 1 MWe ORC therefore supplies 0.909 MWe net. Each bundle includes one 5 MW wood-chip furnace with silo and one electrostatic precipitator. Capture, transport and storage construction are unquantified. Count shared construction once across heat and electricity.'
+  beccs:
+    status: partial
+    partial_conversion_approved: true
+    rating: 450
+    basis: MWe
+    activities: [['construction, BIGCC power plant 450MW', RER]]
+    note: 'Approved nominal base-plant rating. The source BECCS activity links this BIGCC construction inventory at 1/(450,000 kW × 8,760 h/year × 25 years) units per kWh. Dismantling is a separate activity and is excluded. Net export with capture remains unverified. Capture, transport and storage construction are unquantified. Source: https://clic.psi.ch/datasets/construction-bigcc-power-plant-450mw/'
+  electric_space: {status: matched, rating: 0.009, basis: MWth, activities: [['electric boiler equipment production, CTC EL 9', RER]], note: '9 kW equipment used in the existing Swiss residential space heating adapter.'}
+  electric_water: {status: matched, rating: 0.002, basis: MWth, activities: [['electric boiler equipment production, Høiax Connected 200, 190 L', RER]], note: '2 kW element rating from configuration_file/electric_boiler_equipment.yaml. The 190 L in the dataset name is tank volume.'}
+  electric_services: {status: matched, rating: 0.042, basis: MWth, activities: [['electric boiler equipment production, CTC EL 42', RER]], note: '42 kW equipment used in the Swiss services adapter.'}
+  electric_industry: {status: matched, rating: 0.504, basis: MWth, activities: [['electric boiler equipment production, Osby Parca EL 500 Eco, 504 kW', RER]], note: '504 kW equipment used in the Swiss industrial adapter.'}
+  pump_home: {status: proxy, rating: 0.01, basis: MWth, activities: [['heat pump production, brine-water, 10kW', CH]], note: 'Swiss brine-water heat pump proxy. Confirm the actual mix of air, brine and water systems.'}
+  pump_services: {status: proxy, rating: 0.03, basis: MWth, activities: [['heat pump production, 30kW', RER]], note: '30 kW European equipment as services-sector proxy.'}
+  pump_industry: {status: matched, rating: 0.1, basis: MWth, activities: [['heat pump production, industrial, water-water, 100 kW', RER]], note: 'Standalone CLIC industrial water-water heat pump.'}
+  pump_gas: {status: proxy, rating: 0.004, basis: MWth, activities: [['heat pump production, diffusion absorption, 4kW, future', CH]], note: 'Gas absorption heat pump candidate at residential scale. Verify its heating output rating and do not assume linear scaling to industrial equipment.'}
+  pump_gas_industry:
+    status: proxy
+    rating: 0.0191
+    basis: MWth
+    initial_build_workbook: industrial_gas_heat_pump/industrial_gas_heat_pump_19_1_kwth.xlsx
+    note: 'Approved industrial low-temperature proxy from Famiglietti et al. 2021, section 3.3 and Table 4. One 19.1 kWth gas absorption heat pump and 80 L buffer tank. Use the generated direct supplier demand recipe. Excludes foreground operation, outbound distribution, maintenance and retirement. Review the circulation-pump proxy scope before scoring. Source: https://doi.org/10.1016/j.scitotenv.2020.144392'
+  pump_gas_services:
+    status: proxy
+    rating: 0.004
+    basis: MWth
+    activities: [['heat pump production, diffusion absorption, 4kW, future', CH], ['borehole heat exchanger production, 150m', CH]]
+    component_quantities:
+      'borehole heat exchanger production, 150m': 0.26666666666666666
+    note: 'Approved services small-system proxy. Use the 4 kWth nominal heat-pump rating. The integrated peak boiler raises combined output to 11 kWth. Initial borehole demand is approximately 40/150 of the 150 m reference. The Swiss operating exchange gives 6.41e-8 boreholes per MJ and 6.01e-7 heat pump packages per MJ. Divide the two and multiply by the 50-year borehole life over the 20-year package life to recover approximately 40 m per package. This uses linear scaling for the borehole inventory.'
+  gas_boiler_residential: {status: proxy, rating: 0.01020408163265306, basis: MWth, activities: [['gas boiler production', RER]], note: 'Approved residential space and water heating proxy. The provider states about 10 kW gas input. The Swiss condensing boiler uses 0.98 MJ of gas on an LHV basis per MJ of heat, so the rated useful-output proxy is 10/0.98 kW. The manufacturing recipe uses a 10 kW oil boiler as its materials proxy. Check how STEM assigns combination boilers before summing space and water heating construction.'}
+  biogas_boiler_services: &biogas_boiler_10kw
+    status: proxy
+    rating: 0.01020408163265306
+    basis: MWth
+    activities: [['market for gas boiler', GLO]]
+    note: 'Approved small-boiler proxy for services biogas heat. The Swiss services activity and the small Swiss natural gas condensing boiler both link the global gas boiler market. Reuse the approved useful-output proxy of 10/0.98 kW per boiler. The manufacturing recipe uses a 10 kW oil boiler as its materials proxy. The equipment size is indicative for services. Review the supplier retirement exchanges before scoring initial construction.'
+  biogas_boiler_industry:
+    <<: *biogas_boiler_10kw
+    note: 'Approved small-boiler proxy for industrial biogas heat. STEM points to the same Swiss condensing biomethane inventory and boiler market as services. Reuse the approved useful-output proxy of 10/0.98 kW per boiler. Representing a larger installation as many small boilers may overestimate its metal demand per MWth. Review the supplier retirement exchanges before scoring initial construction.'
+  gas_furnace: {status: needs_basis, rating: 0.1, basis: MW_fuel_input, activities: [['industrial furnace production, natural gas', RER]], note: 'Provider states about 100 kW gas input and copies material inputs from a 1 MW oil furnace. Verify rating consistency and useful heat output.'}
+  gas_furnace_services: &gas_furnace_condensing
+    status: proxy
+    rating: 1.0119047215120724
+    basis: MWth
+    activities: [['market for industrial furnace, natural gas', GLO]]
+    note: 'Approved services natural gas boiler proxy. The Swiss condensing boiler links the global furnace market at 2.7450981487930903e-9 units per MJ of useful heat. Divide its reciprocal by 20 years, 5,000 operating hours per year and 3,600 seconds per hour to infer 1.012 MWth per unit. The market documentation states about 100 kW gas input, while its manufacturers use a 1 MW oil furnace as the materials proxy. The inferred rating follows the operating exchange. Review the supplier lifecycle scope before scoring initial construction.'
+  gas_furnace_industry:
+    <<: *gas_furnace_condensing
+    note: 'Approved industrial natural gas boiler proxy. STEM points to the same Swiss condensing heat inventory and furnace market as services. The construction exchange of 2.7450981487930903e-9 units per MJ, 20-year lifetime and 5,000 operating hours per year imply 1.012 MWth per unit. This rating follows the operating exchange and is consistent with the 1 MW oil furnace used as the materials proxy. The market text instead states about 100 kW gas input. Review the supplier lifecycle scope before scoring initial construction.'
+  hydrogen_boiler: {status: partial, activities: [['gas boiler production', RER]], note: 'Generic boiler shell candidate. Need hydrogen-compatible burner and useful capacity appropriate to the sector.'}
+  hydrogen_boiler_services: &hydrogen_boiler_10kw
+    status: proxy
+    rating: 0.01
+    basis: MWth
+    activities: [['market for gas boiler', GLO], ['market for chimney', GLO]]
+    component_quantities:
+      'market for chimney': 2
+    note: 'Approved service-sector construction proxy drawn from the Swiss hydrogen boiler activity: one generic gas boiler and 2 m of chimney. Treat 10 kW fuel input as 10 kW useful heat at the operating inventory’s 1 MJ H₂ LHV per MJ heat. Hydrogen-specific burner materials are unquantified.'
+  hydrogen_boiler_industry:
+    <<: *hydrogen_boiler_10kw
+    note: 'Approved industrial proxy. STEM points to the same ecoinvent hydrogen boiler inventory as services. Use one generic boiler and 2 m of chimney per 10 kW of useful heat, based on 10 kW fuel input and 1 MJ H₂ LHV per MJ heat. Linear scaling may overstate the number of separate boilers and chimneys for larger installations. Hydrogen-specific burner materials are unquantified.'
+  coal_home: {status: partial, activities: [['industrial furnace production, coal, 1-10MW', RER]], note: 'Industrial coal furnace is only a candidate. Need a small-system coal boiler and output rating.'}
+  coal_home_space:
+    status: proxy
+    rating: 0.007
+    basis: MWth
+    activities: [['market for coal stove, 5-15kW', GLO]]
+    note: 'Approved proxy for residential coal space heating. The Swiss coal briquette heat inventory uses 8.2797e-7 stove units per MJ of useful heat. The documented 30-year lifetime and 1,600 full-load hours per year imply 6.989 kWth, rounded to 7 kWth. Review the stove manufacturers’ retirement exchanges before scoring initial construction.'
+  coal_industry:
+    status: proxy
+    rating: 4.0
+    basis: MWth
+    activities: [['market for industrial furnace, coal, 1-10MW', GLO]]
+    note: 'Approved industrial coal boiler proxy. The Swiss useful-heat inventory uses 6.95e-10 furnace units per MJ. The documented 20-year lifetime and assumed 5,000 full-load operating hours per year imply 3.997 MWth, rounded to 4.0 MWth. The provider is a legacy stoker furnace. Review upstream disposal exchanges before scoring initial construction.'
+  oil_home: {status: matched, rating: 0.01, basis: MWth, activities: [['oil boiler production, 10kW', CH]], note: '10 kW boiler construction linked by the Swiss residential heating route.'}
+  oil_services: {status: proxy, rating: 0.1, basis: MWth, activities: [['oil boiler production, 100kW', CH]], note: '100 kW oil boiler proxy for service-sector demand.'}
+  oil_industry: {status: proxy, rating: 1, basis: MWth, activities: [['industrial furnace production, 1MW, oil', CH]], note: 'Swiss 1 MW oil-fired industrial furnace. Heavy oil may require different handling and emission control hardware.'}
+  pellets_home: {status: proxy, rating: 0.025, basis: MWth, activities: [['furnace production, pellets, 25kW', CH]], note: 'Representative 25 kW domestic pellet boiler.'}
+  pellets_services: {status: proxy, rating: 0.3, basis: MWth, activities: [['furnace production, pellets, with silo, 300kW', CH]], note: '300 kW pellet furnace with silo as services or small industry proxy.'}
+  wood_home: {status: proxy, rating: 0.03, basis: MWth, activities: [['furnace production, logs, average storage area, 30kW', CH]], note: 'Swiss 30 kW log furnace with wood storage.'}
+  wood_services: {status: proxy, rating: 0.3, basis: MWth, activities: [['furnace production, wood chips, with silo, 300kW', CH]], note: 'Swiss 300 kW wood chip furnace with silo.'}
+  wood_industry: {status: proxy, rating: 1, basis: MWth, activities: [['furnace production, wood chips, with silo, 1000kW', CH]], note: 'Swiss 1 MW wood chip furnace with silo.'}
+  solar_space:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.00861
+    basis: MWth
+    activities: [['solar collector system installation, Cu flat plate collector, one-family house, combined system', CH]]
+    note: 'Approved area-based rating. Treat 12.3 m² of Cu flat plate collectors as aperture area and apply the IEA SHC statistical convention of 0.7 kWth/m², yielding 8.61 kWth per installation. The combined system also provides hot water. Check overlap with the water heating row and isolate initial equipment from lifetime purchases and disposal before scoring. Source: https://www.iea-shc.org/Data/Sites/1/documents/statistics/Technical_Note-New_Solar_Thermal_Statistics_Conversion.pdf'
+  solar_water:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.0028
+    basis: MWth
+    activities: [['solar collector system installation, Cu flat plate collector, one-family house, hot water', CH]]
+    note: 'Approved area-based rating. The installation purchases 4 m² of Cu flat plate collectors. Treat that area as aperture area and apply the IEA SHC statistical convention of 0.7 kWth/m², yielding 2.8 kWth per installation. Isolate initial equipment from lifetime pump purchases and disposal before scoring. Source: https://www.iea-shc.org/Data/Sites/1/documents/statistics/Technical_Note-New_Solar_Thermal_Statistics_Conversion.pdf'
+  solar_large:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.04081
+    basis: MWth
+    activities: [['solar collector system installation, Cu flat plate collector, multiple dwelling, hot water', CH]]
+    note: 'Approved low-temperature proxy for services and industry. Both Swiss operating pathways use the solar hot-water inventory. Treat the modeled 58.3 m² as aperture area and apply 0.7 kWth/m², giving 40.81 kWth. Revisit if the industrial category includes higher-temperature process heat. Isolate initial installation from lifetime purchases and disposal before scoring. Source: https://www.iea-shc.org/Data/Sites/1/documents/statistics/Technical_Note-New_Solar_Thermal_Statistics_Conversion.pdf'
+  waste_heat:
+    status: proxy
+    rating: 23.125
+    basis: MWth
+    activities: [['municipal waste incineration facility construction', CH]]
+    note: 'Approved industrial waste boiler proxy. Apply 6.66 MJ of recovered heat per kg of mixed municipal waste to the Swiss construction reference throughput of 100,000 tonnes per year, at 8,000 operating hours per year. That gives 23.125 MWth of useful heat per plant. Industrial waste composition can differ. Isolate initial construction and check overlap with waste CHP before combining demand. Swiss design-hours basis: https://www.bafu.admin.ch/dam/de/sd-web/7dUvcj1Po53y/heizwert_und_energiekennzahlenberechnung_kva_2015.pdf#page=17'
+  pem_initial:
+    status: proxy
+    rating: 0.6175656979166667
+    basis: MWH2
+    activities: [['electrolyzer production, 1MWe, PEM, stack', RER], ['electrolyzer production, 1MWe, PEM, balance of plant', RER]]
+    initial_build_inputs:
+      'electrolyzer production, 1MWe, PEM, balance of plant':
+        'motor drive production, industrial, 75 kw': [2, 1]
+    note: 'Approved 1 MWe initial build proxy for both PEM size classes. Hydrogen output rating uses 2,964,315.35 kg over 20 years at 8,000 h/year and 120 MJ/kg LHV. Use the generated initial-build demand recipe. Keep one stack as supplied; the hardware masses match Bareiß et al. Table 2 for one stack and the operating dataset handles stack replacements. Keep one initial 75 kW motor drive. Large plants use repeated modules with separate balance of plant, which may overstate shared equipment.'
+  soec_initial:
+    status: proxy
+    rating: 0.7880220646178094
+    basis: MWH2
+    activities: [['electrolyzer production, 1MWe, SOEC, stack', RER], ['electrolyzer production, 1MWe, SOEC, balance of plant', RER]]
+    initial_build_inputs:
+      'electrolyzer production, 1MWe, SOEC, balance of plant':
+        'motor drive production, industrial, 15 kw': [10, 5]
+        'motor drive production, industrial, 1.1 kw': [2, 1]
+    note: 'Approved 1 MWe SOEC initial-build proxy. Reference output is (120 MJ/kg / 3.6 MJ/kWh) / 42.3 kWh/kg = 0.788022 MW of H₂ LHV at 1 MWe input. Use the generated initial-build demand recipe. Keep one stack as supplied by the 1 MWe reference and one balance of plant with five initial 15 kW drives and one initial 1.1 kW drive.'
+  smr_initial:
+    status: proxy
+    rating: 187.25
+    basis: MWH2
+    initial_build_workbook: smr/smr_nrel_187_25_mw_h2.xlsx
+    note: 'Approved NREL steam methane reformer design as an SMR proxy for the combined route without CCS. Rated output is 1.5 million Nm³/day × 0.08988 kg/Nm³ × 120 MJ/kg LHV ÷ 86,400 seconds/day. Includes four reported on-site construction materials. Gas supply pipelines and end-of-life are outside scope. Metal grades and concrete density are assumptions.'
+  smr_ccs_initial:
+    status: proxy
+    rating: 187.25
+    basis: MWH2
+    initial_build_workbook: smr_ccs/smr_ccs_187_25_mw_h2.xlsx
+    note: 'Approved NREL reformer with an IEAGHG Case 1A MDEA capture, drying and compression package scaled to the NREL H₂ output. The construction proxy covers on-site equipment and materials to the CO₂ export point at 11 MPa. Equipment masses and on-site piping and foundations use documented estimates. Off-site transport and storage infrastructure are outside scope.'
+  wood_hydrogen: {status: unresolved, note: 'Need a woody biomass gasification and hydrogen purification construction inventory with hydrogen output rating.'}
+  biogas_farm:
+    status: proxy
+    rating: 0.2762326388888889
+    basis: MWfuel
+    initial_build_workbook: manure_digester/covered_manure_digester_500_m3.xlsx
+    note: 'Approved initial construction of the 500 m³ covered Swiss manure digester. Use 350,000 m³/year of raw biogas at 22.73 MJ/m³ LHV and 8,000 operating hours/year. Includes the reported construction materials and retains the source boundary around the existing manure store. Direct land flows, disposal, operation and downstream upgrading are outside the metals recipe.'
+  biomethane:
+    status: proxy
+    rating: 1.26664875
+    basis: MWfuel
+    initial_build_workbook: biomethane_upgrader/amine_upgrader_250_nm3h.xlsx
+    note: 'Approved HZI amine upgrader at 250 Nm³/h raw gas feed and 18,900 kg declared package weight. Use 51% methane in the feed, 99.9% recovery and 35.8 MJ/Nm³ methane LHV. Material allocation is estimated, with the residual mass assigned to carbon and stainless steel. Includes the first installed upgrading package through its outlet. The upstream digester and external compression and grid connection are outside scope.'
+  wood_gasification_initial:
+    status: partial
+    partial_conversion_approved: true
+    rating: 3.60125
+    basis: MWfuel
+    initial_build_workbook: wood_gasification/wood_gasification_3_60125_mw.xlsx
+    initial_build_source_activity: ['synthetic gas factory construction', CH, 'synthetic gas factory']
+    note: 'Approved Swiss 5 MW syngas factory proxy for non-CCS wood gasification. Match STEM to finished biomethane output at 33,500 kg dry wood per day, 0.270 Nm³ biomethane per kg and 34.4 MJ/Nm³ LHV. Retains installed materials, construction diesel and electricity for wood preparation, gasification and syngas conditioning. Dedicated methanation and methane compression equipment are outside the documented inventory scope.'
+  dry_gasification: {status: unresolved, note: 'Need a stand-alone gasifier and gas cleaning construction bundle by feedstock, rated on useful fuel output.'}
+  gaya_waste_gasification:
+    status: proxy
+    rating: 0.4
+    basis: MWfuel
+    initial_build_workbook: gaya_waste_gasification/gaya_0_4_mw.xlsx
+    note: 'Approved ENGIE GAYA demonstration plant for dry renewable waste gasification without CCS. Treat the published 400 kW SNG rating as LHV. The initial build includes feed handling, both fluidised beds, gas cleaning, the methanation reactor, and dedicated site works. The dimensions of the methanation reactor are published. Other dimensions and installed quantities are screening estimates. Linear capacity conversion carries the demonstration plant material intensity into STEM.'
+  wet_gasification: {status: unresolved, note: 'Need a stand-alone hydrothermal gasification construction inventory and useful output rating.'}
+  hydropilot:
+    status: partial
+    partial_conversion_approved: true
+    rating: 0.066
+    basis: MWfuel
+    initial_build_workbook: hydropilot/hydropilot_66_kw.xlsx
+    note: 'Approved PSI HydroPilot reference for hydrothermal waste gasification without CCS. Estimate 66 kW of methane LHV from 110 kg/h of wet feed and PSI’s commercial design ratio of 0.6 MW per tonne/hour. The screening build covers the high-pressure process and auxiliaries through gas-liquid separation. Use the separate direct-metal ledger for the initial ruthenium charge, which has no linked supplier. Grid-quality upgrading and losses are outside the reference boundary.'
+  methanation:
+    status: proxy
+    rating: 0.518110552763819
+    basis: MWfuel
+    initial_build_workbook: falkenhagen_methanation/falkenhagen_methanation_0_518_mw.xlsx
+    note: 'Approved Falkenhagen catalytic methanation addition. Convert the reported 576 kW HHV maximum to 0.51811 MW LHV. The first-fit recipe includes both reactors and their initial catalyst, on-site CO₂ receiving, feed compression, heat exchange, gas conditioning, controls and new site works. Material quantities are reconstructed from project records and engineering proxies. Existing electrolyzers and gas-grid equipment are outside scope.'
+  liquid_synthesis: {status: unresolved, note: 'Need synthesis and upgrading construction and rated liquid output. Establish allocation if diesel and gasoline are coproducts of the same plant.'}
+  ptl_diesel:
+    status: partial
+    partial_conversion_approved: true
+    rating: 3314.861111111111
+    basis: MWfuel
+    initial_build_workbook: ptl_diesel/ptl_diesel_3314_86_mw.xlsx
+    note: 'Approved construction proxy using the paired RWGS vessels and GTL plant linked in Premise. Van der Giesen Table S3 gives 3,314.86 MW diesel LHV and a 36.503% diesel share of total liquid energy. Size RWGS at 5,800 kg CO/h per pair. Include first catalyst and sorbent charges and remove replacements and retirement. The additional tank has no verified capacity. The FT catalyst charge and separate upstream hydrogen and CO₂ supply infrastructure are outside the mapped quantities.'
+  ptl_gasoline:
+    status: partial
+    partial_conversion_approved: true
+    rating: 163.19212962962962
+    basis: MWfuel
+    initial_build_workbook: ptl_gasoline/ptl_gasoline_163_19_mw.xlsx
+    note: 'Approved NREL methanol-to-gasoline design proxy with a CO₂-derived methanol synthesis and distillation train. Table 6 and Appendix E give 163.19 MW gasoline LHV and an 88.50% energy share of shared capital, with dedicated gasoline storage in full. Installed materials and first catalyst charges use documented equipment functions and rates with screening sizes and weights. Hydrogen supply, CO₂ capture, initial alkylation acid and CLIC-specific hydrofinishing equipment are outside the quantified scope.'
+  poplar_ft_diesel:
+    status: proxy
+    rating: 89.10776825505654
+    basis: MWfuel
+    initial_build_workbook: poplar_ft_diesel/poplar_ft_diesel_89_11_mw.xlsx
+    note: 'Approved Tijmensen poplar IGT-R full-conversion design with cold gas cleaning. Hydrocrack 150.7 MW of FT liquids at 98% energy yield. Convert the 60% diesel, 25% kerosene and 15% naphtha mass split to energy for the 89.11 MW diesel rating. Allocate shared plant construction over all finished liquids and 24.4 MW net power, and allocate hydrocracking over liquids alone. Count diesel storage in full. Equipment weights and first catalyst charges are screening estimates.'
+  ethanol:
+    status: proxy
+    rating: 73.2753274158889
+    basis: MWfuel
+    initial_build_workbook: new_bern_ethanol/new_bern_ethanol_73_28_mw.xlsx
+    note: 'Approved NREL New Bern stand-alone wood ethanol design. Convert 21,700 lb/hour of anhydrous ethanol using 26.8 MJ/kg LHV. Uses the report’s equipment schedule, including tile-lined concrete fermentation tanks, and estimates installed materials from dimensions and equipment duties. Includes the dedicated boiler and site works. Shared mill utilities, co-product equipment beyond lignin dewatering and operations are outside the inventory.'
+  ethanol_ccs: {status: partial, rating: 90000, basis: tonnes_ethanol_per_year, activities: [['ethanol fermentation plant construction', CH]], note: 'Fermentation plant candidate. Confirm pretreatment and rated fuel output and add capture and transport equipment.'}
+  pellets_factory:
+    status: proxy
+    rating: 30
+    basis: MWfuel
+    initial_build_workbook: pellet_factory/wood_pellet_factory_30_mw.xlsx
+    note: 'Approved Swiss-reference first build. 50,000 tonnes per year at 8,000 hours/year and 4.8 kWh/kg gives 30 MW of pellet output. Includes one set of machinery and silos and the installed materials of the two buildings. Restores the structural steel reported for the multi-storey building and removes explicit replacements and retirement. Some repairs embedded in the agricultural silo material proxy cannot be isolated.'
+
+electricity:
+  'Electricity storage (non hydro)|CAES': caes
+  'Electricity storage (non hydro)|Batteries in Services sector': battery_services_lfp
+  'Electricity storage (non hydro)|Batteries in industry': battery_industry_lfp
+  'Electricity storage (non hydro)|Batteries in residential multi-family houses': battery_residential_lfp
+  'Electricity storage (non hydro)|Batteries in residential single family houses': battery_residential_lfp
+  'Electricity storage (non hydro)|Battery storage large size centralised': battery_central_lfp
+  'Electricity storage (non hydro)|Battery storage medium size centralised': battery_central_lfp
+  'Gas|CHP Fuel Cell Gas (for District Heating)': gas_fuel_cell_district
+  'Gas|Industrial CHPs fuel cells (gas reformer)': gas_fuel_cell_industry
+  'Gas|Residential single family CHPs fuel cells gas': gas_fuel_cell_micro_chp
+  'Gas|Residential multi family CHPs fuel cells gas': gas_fuel_cell_micro_chp
+  'Gas|Services sectors CHPs fuel cells (gas reformer)': gas_fuel_cell_micro_chp
+  'Gas|CHP Gas*': gas_chp
+  'Gas|Industrial CHPs gas': gas_chp
+  'Gas|Industrial CHPs gas (CCS)': gas_chp_ccs
+  'Gas|Residential*CHPs gas': gas_chp_small
+  'Gas|Services sectors CHPs gas': gas_chp_small
+  'Gas|Services sectors CHPs (bio)gas': gas_chp_small
+  'Gas|Gas turbines combined cycle': ccgt
+  'Gas|Gas turbines combined cycle CCS': ccgt_ccs
+  'Gas|Gas turbines open cycle': ocgt
+  'Geothermal|Deep geothermal': geothermal
+  'Hydrogen|CHP Fuel Cell Hydrogen (for District Heating)': hydrogen_fuel_cell_district
+  'Hydrogen|Industrial CHPs fuel cells (hydrogen)': hydrogen_fuel_cell_industry
+  'Hydrogen|Services sectors CHPs fuel cells (hydrogen)': hydrogen_fuel_cell_services
+  'Hydro|Hydro Large': reservoir
+  'Hydro|Hydro Run of River': river
+  'Hydro|Pump storage': pumped
+  'Nuclear Fuel|Nuclear power plants': nuclear
+  'Oil|Peak devices': oil_peak
+  'Oil|CHP Oil (for District Heating)': oil_chp_district
+  'Oil|Industrial CHPs oil': oil_chp_industry
+  'Solar|Solar PV (Industry)': pv_commercial
+  'Solar|Solar PV (Services)': pv_commercial
+  'Solar|Solar PV (Residential*': pv_domestic
+  'Solar|Solar PV (large scale)': pv_utility
+  'Wastes|CHP Wastes (for District Heating) CCS': waste_chp_district_ccs
+  'Wastes|Industrial CHPs wastes CCS': waste_chp_industry_ccs
+  'Wastes|Wastes Incineration (electric only) CCS': waste_power_only_ccs
+  'Wastes|CHP Wastes (for District Heating)': waste_chp_district
+  'Wastes|Industrial CHPs wastes': waste_chp_industry
+  'Wastes|Wastes Incineration (electric only)': waste_power_only
+  'Wind|Wind turbines': wind
+  'Wood|Biomass with CCS (BECCS)': beccs
+  'Wood|CHP Wood (for District Heating)': wood_chp_district
+  'Wood|Industrial CHPs wood': wood_chp_industry
+  'Wood|Industrial CHPs wood (CCS)': wood_chp_ccs
+  'Wood|Residential*': wood_chp_small
+  'Wood|Services sectors CHPs wood': wood_chp_small
+
+heat:
+  residential:
+    'Space heating|Electricty|Electric boiler': electric_space
+    'Water heating|Electricty|Electric boiler': electric_water
+    'Space heating|Solar|Solar thermal': solar_space
+    'Water heating|Solar|Solar thermal': solar_water
+    'Space heating|Coal|Coal boiler': coal_home_space
+    'Water heating|Coal|Coal boiler': coal_home
+    '*|Heat pump electric': pump_home
+    '*|Heat pump gas': pump_gas
+    'Space heating|Gas|Gas boiler': gas_boiler_residential
+    'Water heating|Gas|Gas boiler': gas_boiler_residential
+    '*|Hydrogen boiler': hydrogen_boiler
+    '*|Light fuel oil boiler': oil_home
+    '*|Pellets boiler': pellets_home
+    '*|Wood boiler': wood_home
+  services:
+    '*|Electric boiler': electric_services
+    '*|Heat pump electric': pump_services
+    '*|Heat pump gas': pump_gas_services
+    '*|Gas boiler': gas_furnace_services
+    '*|Biogas boiler': biogas_boiler_services
+    '*|Hydrogen boiler': hydrogen_boiler_services
+    '*|Light fuel boiler': oil_services
+    '*|Pellet boiler': pellets_services
+    '*|Wood boiler': wood_services
+    '*|Solar thermal': solar_large
+  industry:
+    '*|Electric boiler': electric_industry
+    '*|Heat pump electric': pump_industry
+    '*|Heat pump gas': pump_gas_industry
+    '*|Coal boiler': coal_industry
+    '*|Gas boiler': gas_furnace_industry
+    '*|Biogas boiler': biogas_boiler_industry
+    '*|Hydrogen boiler': hydrogen_boiler_industry
+    '*|Light fuel boiler': oil_industry
+    '*|Heavy fuel boiler': oil_industry
+    '*|Pellet boiler': pellets_services
+    '*|Wood boiler': wood_industry
+    '*|Solar thermal': solar_large
+    '*|Wastes boiler': waste_heat
+
+hydrogen:
+  'Electricity|PEM electrolysis small-medium scale': pem_initial
+  'Electricity|PEM electrolysis large scale': pem_initial
+  'Electricity|SOEC*': soec_initial
+  'Gas|SMR-ATR Reforming': smr_initial
+  'Gas|SMR-ATR Reforming CCS': smr_ccs_initial
+  'Wood|Gasification*': wood_hydrogen
+
+fuel:
+  'Biomethane production from biogas upgrade': biomethane
+  'Domestic PtG and PtL production|PtG|*': methanation
+  'Domestic PtG and PtL production|PtL|PtL Diesel': ptl_diesel
+  'Domestic PtG and PtL production|PtL|PtL Gasoline': ptl_gasoline
+  'Domestic biodiesel production|Wood|Fischer Tropsch': poplar_ft_diesel
+  'Domestic biodiesel production|Wood|Fischer Tropsch CCS': liquid_synthesis
+  'Domestic biogas production|Manure|Fermentation': biogas_farm
+  'Domestic biogas production|Wood|Gasification': wood_gasification_initial
+  'Domestic biogas production|Wood|Gasification CCS': dry_gasification
+  'Domestic biogas production|Wastes|Renewable|Gasification': gaya_waste_gasification
+  'Domestic biogas production|Wastes|Renewable|Gasification CCS': dry_gasification
+  'Domestic biogas production|Wastes|Renewable|Hydrothermal gasification': hydropilot
+  'Domestic biogas production|Wastes|Renewable|Hydrothermal gasification CCS': wet_gasification
+  'Domestic ethanol production|Wood|Ethanol reactor': ethanol
+  'Domestic ethanol production|Wood|Ethanol reactor with CCS': ethanol_ccs
+  'Domestic wood to pellet production|Pellets': pellets_factory
+
+vehicles:
+  cars:
+    # Candidates are indexed by the STEM power band, from lowest to highest.
+    'New battery electric cars*': {activity: 'passenger car, battery electric, {size}', sizes: [mini, small, medium SUV, large], status: proxy, note: 'Reference motor ratings 56, 84, 126 and 152 kW, respectively.'}
+    'New fuel cell cars*': {activity: 'passenger car, fuel cell electric, {size}', sizes: [mini, small, medium SUV, large], status: proxy, note: 'Reference motor ratings 59, 84, 122 and 166 kW, respectively.'}
+    'New conventional gas ICE*': {activity: 'passenger car, compressed gas, {size}, EURO-6d', sizes: [mini, small, medium, large], status: proxy, note: 'Reference engine ratings 54, 76, 125 and 143 kW, respectively.'}
+    'New conventionalgas ICE*': {activity: 'passenger car, compressed gas, {size}, EURO-6d', sizes: [mini, small, medium, large], status: proxy, note: 'STEM omits a space in this label. The selected mini reference is rated 54 kW.'}
+    'New conventional gasoline ICE*': {activity: 'passenger car, gasoline, {size}, EURO-6d', sizes: [mini, small, medium, large], status: proxy, note: 'Reference engine ratings 54, 76, 126 and 140 kW. The highest band needs a larger vehicle proxy if power-weighted sizing matters.'}
+    'New conventional diesel ICE*': {activity: 'passenger car, diesel, {size}, EURO-6d', sizes: [medium, medium, medium, medium], status: proxy, note: 'Only one dedicated 128 kW diesel manufacturing archetype is available. Size differences remain unrepresented.'}
+    'New plug-in hybrid gasoline*': {activity: 'passenger car, plugin gasoline hybrid, {size}, EURO-6d', sizes: [mini, small, medium, large], status: proxy, note: 'Model size class proxy. Combustion and electric motor ratings do not establish combined system peak power.'}
+    'New plug-in hybrid diesel*': {activity: 'passenger car, plugin gasoline hybrid, {size}, EURO-6d', sizes: [mini, small, medium, large], status: proxy, note: 'Gasoline plug-in hybrid proxy. Diesel-specific engine and aftertreatment are not represented.'}
+    'New conventional gasoline hybrid (60-100 kW)': {equipment: gasoline_hybrid_small}
+    'New conventional gasoline hybrid (<60 kW)': {equipment: gasoline_hybrid_mini}
+    'New conventional gasoline hybrid (100-140 kW)': {equipment: gasoline_hybrid_medium}
+    'New conventional gasoline hybrid (>140 kW)': {equipment: gasoline_hybrid_large}
+    'New mild hybrid gasoline (>140 kW)': {equipment: gasoline_mild_hybrid_large}
+    'New mild hybrid gasoline (<60 kW)': {equipment: gasoline_mild_hybrid_mini}
+    'New mild hybrid gasoline (60-100 kW)': {equipment: gasoline_mild_hybrid_small}
+    'New mild hybrid gasoline (100-140 kW)': {equipment: gasoline_mild_hybrid_medium}
+    'New conventional diesel hybrid (60-100 kW)': {equipment: diesel_hybrid_small}
+    'New conventional diesel hybrid (<60 kW)': {equipment: diesel_hybrid_mini}
+    'New conventional diesel hybrid (100-140 kW)': {equipment: diesel_hybrid_medium}
+    'New conventional diesel hybrid (>140 kW)': {equipment: diesel_hybrid_large}
+    'New mild hybrid diesel (60-100 kW)': {equipment: diesel_mild_hybrid_small}
+    'New mild hybrid diesel (<60 kW)': {equipment: diesel_mild_hybrid_mini}
+    'New mild hybrid diesel (100-140 kW)': {equipment: diesel_mild_hybrid_medium}
+    'New mild hybrid diesel (>140 kW)': {equipment: diesel_mild_hybrid_large}
+  urban buses:
+    'New electric*': {activity: 'passenger bus, battery electric - overnight charging, 13m single deck urban bus', status: proxy}
+    'New fuel cell*': {activity: 'passenger bus, fuel cell electric, 13m single deck urban bus', status: proxy}
+    'New conventional ICE diesel*': {activity: 'passenger bus, diesel, 13m single deck urban bus, EURO-VI', status: proxy}
+    'New conventional ICE gas*': {activity: 'passenger bus, compressed gas, 13m single deck urban bus, EURO-VI', status: proxy}
+    'New conventional hybrid diesel urban buses (Maxi)': {equipment: diesel_hybrid_bus_maxi}
+    'New conventional hybrid diesel urban buses (Mini)':
+      equipment: diesel_hybrid_bus_midi
+      note: 'Approved use of CLIC 9 m EURO-VI diesel-hybrid midibus v1.0.1 as the Mini size proxy. Count one first build per Mini addition using the Midi manufacturing recipe, including its 4.12 kWh battery. The 9 m reference may overestimate material demand for smaller Mini vehicles.'
+    'New conventional hybrid diesel urban buses (Midi)': {equipment: diesel_hybrid_bus_midi}
+    'New conventional hybrid diesel urban buses (Mega)': {equipment: diesel_hybrid_bus_mega}
+  coaches:
+    'New electric*': {activity: 'passenger bus, battery electric - overnight charging, 13m single deck urban bus', status: proxy, note: 'Urban BEV as coach proxy. Coach design and battery size may differ.'}
+    'New fuel cell*': {activity: 'passenger bus, fuel cell electric, 13m single deck coach bus', status: proxy}
+    'New conventional ICE diesel*': {activity: 'passenger bus, diesel, 13m single deck coach bus, EURO-VI', status: proxy}
+    'New conventional ICE gas*': {activity: 'passenger bus, compressed gas, 13m single deck coach bus, EURO-VI', status: proxy}
+    'New conventional hybrid diesel Coaches (Maxi)': {equipment: diesel_hybrid_coach_maxi}
+    'New conventional hybrid diesel Coaches (Mini)': {equipment: diesel_hybrid_coach_mini}
+    'New conventional hybrid diesel Coaches (Midi)': {equipment: diesel_hybrid_coach_midi}
+    'New conventional hybrid diesel Coaches (Mega)': {equipment: diesel_hybrid_coach_mega}
+  light duty vehicles:
+    'New electric*': {activity: 'lorry production, battery electric, 3.5 metric ton', status: proxy}
+    'New fuel cell*': {activity: 'lorry production, fuel cell electric, 3.5 metric ton', status: proxy}
+    'New ICE diesel*': {activity: 'lorry production, diesel, 3.5 metric ton', status: proxy}
+    'New ICE Gas*': {activity: 'lorry production, compressed gas, 3.5 metric ton', status: proxy}
+    'New gasoline*': {activity: 'light commercial vehicle production', status: proxy, location: RER, note: 'Generic light commercial vehicle candidate. Confirm gasoline powertrain coverage.'}
+    'New hybrid diesel*': {equipment: diesel_hybrid_lorry_light}
+  heavy duty vehicles:
+    'New electric*': {activity: 'lorry production, battery electric, 26 metric ton', status: proxy}
+    'New fuel cell*': {activity: 'lorry production, fuel cell electric, 26 metric ton', status: proxy}
+    'New ICE diesel*': {activity: 'lorry production, diesel, 26 metric ton', status: proxy}
+    'New ICE Gas*': {activity: 'lorry production, compressed gas, 26 metric ton', status: proxy}
+    'New gasoline*': {status: unresolved, note: 'No heavy gasoline vehicle reference selected. This row has no reported additions in the comparison window.'}
+    'New hybrid diesel*': {equipment: diesel_hybrid_lorry_heavy}
