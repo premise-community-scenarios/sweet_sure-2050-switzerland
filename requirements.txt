@@ -3,6 +3,7 @@ numba
 pandas
 pyyaml
 schema
-premise<=2.3.0
+# Premise revision validated for the November STEM release with ecoinvent 3.12 cutoff.
+premise @ git+https://github.com/polca/premise.git@dc10cc3725465a214372cfaf673914d64374e60d
 datapackage
 git+https://github.com/brightway-lca/brightway2-io.git
