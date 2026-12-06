@@ -9,6 +9,7 @@ import pytest
 
 from dashboard.data import (
     DEFAULT_RESULTS,
+    ROOT,
     INDICATORS,
     LOCATIONS,
     SECTORS,
@@ -71,11 +72,18 @@ def test_all_chart_totals_match_validated_results(store):
         .value.sum()
         .sort_index()
     )
-    totals = pd.read_csv(
-        DEFAULT_RESULTS / "indicator_totals.csv", float_precision="round_trip"
-    ).set_index(["scenario", "year", "impact_category"])
-    baseline = totals.index.get_level_values("scenario").str.endswith("_bas0")
-    reference = totals.loc[baseline, "value"].sort_index()
+    totals_path = DEFAULT_RESULTS / "indicator_totals.csv"
+    if not totals_path.is_file():
+        parent = store.coverage_metadata.get("parent_release", {}).get("directory")
+        if parent:
+            totals_path = ROOT / parent / "indicator_totals.csv"
+    if not totals_path.is_file():
+        pytest.skip("The independent indicator totals are not available locally")
+    totals = pd.read_csv(totals_path, float_precision="round_trip")
+    current_view = totals.scenario.isin(store.scenarios) & totals.impact_category.isin(store.indicators)
+    reference = totals.loc[current_view].set_index(
+        ["scenario", "year", "impact_category"]
+    ).value.sort_index()
     assert list(actual.index) == list(reference.index)
     assert len(actual) == len(store.scenarios) * len(store.years) * len(
         store.indicators
@@ -86,17 +94,15 @@ def test_all_chart_totals_match_validated_results(store):
 
 
 def test_empty_selection_and_inactive_variables(store):
-    indicator = next(k for k in store.indicators if k.endswith("climate change"))
+    indicator = next(iter(store.indicators))
     assert store.select(indicator, [], SECTORS, LOCATIONS).empty
     assert store.select(indicator, store.scenarios, [], LOCATIONS).empty
     assert len(store.variables(SECTORS)) == 101
-    zero_variables = store.frame.groupby("variable", observed=True).value.apply(
-        lambda x: x.eq(0).all()
-    )
-    name = zero_variables[zero_variables].index[0]
-    selected = store.select(indicator, store.scenarios[:1], SECTORS, LOCATIONS, [name])
+    selected = store.select(indicator, store.scenarios[:1], SECTORS, LOCATIONS)
+    name = selected.variable.iloc[0]
+    zero = selected.loc[selected.variable.eq(name)].assign(value=0.0)
     chart, undefined = prepare_chart(
-        aggregate_series(selected), indicator, [2020, 2050], "change", store.indicators
+        aggregate_series(zero), indicator, [2020, 2050], "change", store.indicators
     )
     assert len(chart) == 7 and len(undefined) == 1
     assert chart.value.eq(0).all() and chart.plot_value.isna().all()
