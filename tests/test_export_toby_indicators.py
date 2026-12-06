@@ -87,11 +87,23 @@ def test_duplicate_or_unknown_coordinates_cannot_be_silently_summed():
         dense_results(frame, [frame.variable.iloc[0]], [2020], frame.scenario.iloc[0])
 
 
-def test_delimiters_fail_before_writing_an_import_file(tmp_path):
+def test_line_breaks_fail_before_writing_an_import_file(tmp_path):
     frame = sample_results()
     dense = dense_results(
         frame, [frame.variable.iloc[0]], [2020], frame.scenario.iloc[0]
     )
-    dense.loc[0, "scenario"] = "bad,scenario"
+    dense.loc[0, "scenario"] = "bad\nscenario"
     with pytest.raises(ValueError, match="delimiters"):
         write_prem1(dense, tmp_path / "bad.csv")
+
+
+def test_commas_are_normalized_for_the_upload_without_mutating_results(tmp_path):
+    frame = sample_results()
+    dense = dense_results(
+        frame, [frame.variable.iloc[0]], [2020], frame.scenario.iloc[0]
+    )
+    dense.loc[0, "scenario"] = "test,scenario"
+    path = tmp_path / "normalized.csv"
+    write_prem1(dense, path)
+    assert pd.read_csv(path, encoding="latin-1").loc[0, "scenario"] == "test;scenario"
+    assert dense.loc[0, "scenario"] == "test,scenario"
