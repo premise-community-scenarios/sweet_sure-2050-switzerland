@@ -111,7 +111,7 @@ def audit(root=ROOT, premise=None):
     ) / "premise/data/additional_inventories"
     sources = vehicle_sources(folder)
     index = {key(d): d for d in sources}
-    checks, comparisons, coverage = [], [], []
+    checks, comparisons = [], []
     normalized = defaultdict(list)
     sweet = read_workbook(root / "inventories/lci-sweet_sure.xlsx")
     for path, datasets in [
@@ -225,7 +225,20 @@ def audit(root=ROOT, premise=None):
                     for k, v in left[2].items()
                 )
                 comparisons.append({"left": left[1], "right": right[1], "passed": same})
+    if not all(r["passed"] for r in checks + comparisons):
+        raise ValueError("Vehicle inventory consistency checks failed")
+    return checks, comparisons, equipment_coverage(root, folder, sweet)
+
+
+def equipment_coverage(root, folder, sweet, runtime_records=()):
     config = yaml.safe_load((root / "configuration_file/config.yaml").read_text())
+    selected_sources = defaultdict(set)
+    checked_instances = defaultdict(int)
+    for record in runtime_records:
+        name = record["wrapper"]
+        selected_sources[name].add(record["source"][0])
+        checked_instances[name] += 1
+    coverage = []
     byname = {
         d["name"]: d for d in read_workbook(folder / "lci-final-energy.xlsx") + sweet
     }
@@ -320,11 +333,11 @@ def audit(root=ROOT, premise=None):
                 "basis": detail,
                 "included boundary": "energy-specific equipment and upstream manufacture",
                 "excluded boundary": "vehicle chassis/body, roads, general buildings",
+                "exported vehicle sources": " | ".join(sorted(selected_sources[name])),
+                "validated vehicle wrapper instances": checked_instances[name],
             }
         )
-    if not all(r["passed"] for r in checks + comparisons):
-        raise ValueError("Vehicle inventory consistency checks failed")
-    return checks, comparisons, coverage
+    return coverage
 
 
 def main():
@@ -333,9 +346,39 @@ def main():
         "--output", type=Path, default=ROOT / "results/sps_updated/vehicle_audit"
     )
     parser.add_argument("--premise", type=Path, default=ROOT.parent / "premise")
+    parser.add_argument("--resources-root", type=Path, default=ROOT)
+    parser.add_argument(
+        "--coverage-packages",
+        type=Path,
+        help="Describe coverage using validated scenario vehicle sidecars from this package directory.",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    checks, comparisons, coverage = audit(premise=args.premise)
+    if args.coverage_packages is not None:
+        packages = sorted(args.coverage_packages.glob("*.zip"))
+        if not packages:
+            raise ValueError("No validated packages found")
+        records = []
+        for package in packages:
+            validation = package.with_suffix(".vehicle_validation.json")
+            if not validation.is_file():
+                raise ValueError(f"Missing vehicle validation for {package.name}")
+            records.extend(
+                json.loads(package.with_suffix(".vehicle_energy.json").read_text())
+            )
+        folder = args.premise / "premise/data/additional_inventories"
+        sweet = read_workbook(args.resources_root / "inventories/lci-sweet_sure.xlsx")
+        coverage = equipment_coverage(args.resources_root, folder, sweet, records)
+        pd.DataFrame(coverage).to_csv(
+            args.output / "equipment_coverage.csv", index=False
+        )
+        print(
+            f"Recorded equipment coverage for {len(coverage)} pathways across {len(packages)} packages."
+        )
+        return
+    checks, comparisons, coverage = audit(
+        root=args.resources_root, premise=args.premise
+    )
     for name, records in [
         ("equipment_round_trips", checks),
         ("cross_workbook_checks", comparisons),

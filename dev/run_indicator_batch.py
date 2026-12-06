@@ -38,7 +38,7 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def read_build_packages(build):
+def read_build_packages(build, selected=None):
     """Read either the legacy summary or the current validated build manifest."""
     summary_path = build / "completion_summary.json"
     if summary_path.exists():
@@ -51,21 +51,30 @@ def read_build_packages(build):
         summary_path = build / "progress.json"
         summary = json.loads(summary_path.read_text())
         scenarios = summary["scenarios"]
-        if (
-            summary["status"] != "complete"
-            or set(scenarios) != set(summary["plan"]["scenarios"])
-            or any(entry["status"] != "complete" for entry in scenarios.values())
-        ):
+        if set(scenarios) != set(summary["plan"]["scenarios"]):
             raise ValueError("Incomplete package build manifest")
+        names = selected or list(scenarios)
+        if not set(names) <= scenarios.keys():
+            raise ValueError("Unknown package scenario in the selection")
+        if (not selected and summary["status"] != "complete") or any(
+            scenarios[name]["status"] != "complete" for name in names
+        ):
+            raise ValueError("Selected packages have not finished validation")
         packages = [
             {
                 "scenario": name,
-                "package": entry["package"],
-                "sha256": entry["package_sha256"],
+                "package": scenarios[name]["package"],
+                "sha256": scenarios[name]["package_sha256"],
             }
-            for name, entry in scenarios.items()
+            for name in names
         ]
         years = summary["plan"]["years"]
+    if selected:
+        if len(selected) != len(set(selected)) or not set(selected) <= {
+            entry["scenario"] for entry in packages
+        }:
+            raise ValueError("Select distinct scenarios present in the package build")
+        packages = [entry for entry in packages if entry["scenario"] in selected]
     if not packages or len({e["scenario"] for e in packages}) != len(packages):
         raise ValueError("Empty or duplicated package scenarios")
     if years != YEARS:
@@ -76,13 +85,19 @@ def read_build_packages(build):
     return summary_path, packages
 
 
-def prepare(build, output, method_set="legacy"):
-    summary_path, packages = read_build_packages(build)
+def prepare(build, output, method_set="legacy", selected=None):
+    summary_path, packages = read_build_packages(build, selected)
+    frozen_packages = [
+        {key: entry[key] for key in ("scenario", "package", "sha256")}
+        for entry in packages
+    ]
     signature_path = output / "inputs.json"
     if signature_path.exists():
         signature = json.loads(signature_path.read_text())
         if signature.get("method_set", "legacy") != method_set:
             raise ValueError("Frozen indicator method set changed")
+        if signature["packages"] != frozen_packages:
+            raise ValueError("Frozen indicator package selection changed")
         if signature["build_summary_sha256"] != digest(summary_path):
             raise ValueError("Package build summary has changed")
         for name, checksum in signature["snapshot_sha256"].items():
@@ -139,9 +154,7 @@ def prepare(build, output, method_set="legacy"):
         "snapshot_sha256": {
             str(p.relative_to(output)): digest(p) for p in files if p.is_file()
         },
-        "packages": [
-            {k: e[k] for k in ("scenario", "package", "sha256")} for e in packages
-        ],
+        "packages": frozen_packages,
     }
     write_json(signature_path, signature)
     return packages
@@ -230,7 +243,11 @@ def combine(output, entries):
         raise ValueError("Missing scenarios or years")
     df.to_parquet(output / "df_final.parquet", index=False)
     df.to_csv(output / "df_final.csv", index=False)
-    df.to_excel(output / "df_final.xlsx", index=False)
+    spreadsheets = []
+    if len(df) < 1_048_576:
+        spreadsheet = output / "df_final.xlsx"
+        df.to_excel(spreadsheet, index=False)
+        spreadsheets.append(spreadsheet)
     totals = df.groupby(
         ["model", "scenario", "region", "year", "impact_category", "unit"],
         as_index=False,
@@ -270,7 +287,7 @@ def combine(output, entries):
                 for p in (
                     output / "df_final.parquet",
                     output / "df_final.csv",
-                    output / "df_final.xlsx",
+                    *spreadsheets,
                     output / "indicator_totals.csv",
                     *(
                         [output / "method_registry.json"]
@@ -289,16 +306,22 @@ def main():
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument(
+        "--scenarios",
+        nargs="+",
+        help="Select validated packages for an indicator pilot",
+    )
+    parser.add_argument(
         "--method-set", choices=["legacy", "ef31-relics"], default="legacy"
     )
     args = parser.parse_args()
     if args.workers < 1:
         parser.error("workers must be positive")
+    build = args.build.resolve()
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     with (output / ".batch.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        entries = prepare(args.build.resolve(), output, args.method_set)
+        entries = prepare(build, output, args.method_set, args.scenarios)
         path = output / "progress.json"
         state = (
             json.loads(path.read_text())
@@ -343,9 +366,12 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             stem = "results_" + Path(entry["package"]).stem
             scripts = output / "software/dev"
+            sources = [output / "software"]
+            if (build / "software/premise").is_dir():
+                sources.append(build / "software")
             env = dict(
                 os.environ,
-                PYTHONPATH=str(output / "software"),
+                PYTHONPATH=os.pathsep.join(map(str, sources)),
                 PYTHONUNBUFFERED="1",
                 OMP_NUM_THREADS="1",
                 OPENBLAS_NUM_THREADS="1",

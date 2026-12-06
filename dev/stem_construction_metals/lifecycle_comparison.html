@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare lifecycle scores · SWEET-SURE</title>
+<style>
+__SHARED_STYLE__
+.compare-filters { grid-template-columns: minmax(0,1.45fr) repeat(4,minmax(0,1fr)); }
+.cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; margin: 1rem 0; }
+.scenario { border: 1px solid var(--line); border-top: 4px solid var(--series); background: white; border-radius: .6rem; padding: .8rem 1rem; }
+.scenario a { font-weight: 700; }
+.scenario strong, .scenario small { display: block; }
+.scenario strong { font-size: clamp(1.1rem,2.5vw,1.65rem); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.scenario small { color: var(--muted); }
+.section-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.section-bar select { width: auto; max-width: 100%; }
+.comparison-table tbody tr[data-selected] > * { background: #e9f4f0; }
+.comparison-table th button { background: none; border: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+.comparison-table th button:focus-visible { outline: 3px solid #42b9a3; outline-offset: 3px; }
+.comparison-table tbody th { padding-left: .7rem; }
+.comparison-table td { min-width: 5rem; }
+@media (max-width: 820px) { .compare-filters, .cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .compare-filters { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow">SWEET-SURE · Switzerland</div>
+      <h1>Compare lifecycle scores</h1>
+      <p id="subtitle"></p>
+    </div>
+    <a class="download" href="__ANNUAL_SCORES__" download>Download annual scores</a>
+  </div>
+  <div class="wrap">__SCORE_NAV__</div>
+</header>
+<main class="wrap">
+  <div class="filters compare-filters">
+    <label>Indicator<select id="indicator"></select></label>
+    <label>Period<select id="period">
+      <option value="projection">2025–2050</option>
+      <option value="later">After 2050</option>
+      <option value="full">All dated events</option>
+      <option value="undated">Undated maintenance</option>
+    </select></label>
+    <label>Event type<select id="phase"><option value="all">All event types</option></select></label>
+    <label>Technology group<select id="group"><option value="all">All technology groups</option></select></label>
+    <label>Display units<select id="unit"><option value="t">Tonnes</option><option value="kg">Kilograms</option></select></label>
+  </div>
+  <div class="cards" id="cards" aria-label="Totals for the selected period" aria-live="polite"></div>
+  <section class="panel" aria-labelledby="timeline-title">
+    <h2 id="timeline-title">Annual amounts</h2>
+    <div id="trend-chart" class="plot" role="img" aria-labelledby="timeline-title"></div>
+  </section>
+  <section id="cumulative-view" class="panel reported" aria-labelledby="cumulative-title">
+    <h2 id="cumulative-title">Cumulative amounts</h2>
+    <p class="secondary" id="cumulative-range"></p>
+    <div id="cumulative-chart" class="plot" role="img" aria-labelledby="cumulative-title"></div>
+  </section>
+  <section class="panel reported" aria-labelledby="breakdown-title">
+    <div class="section-bar">
+      <h2 id="breakdown-title">Totals by event type</h2>
+      <select id="breakdown" aria-label="Breakdown view">
+        <option value="phase">By event type</option>
+        <option value="sector">By technology group</option>
+      </select>
+    </div>
+    <div id="breakdown-chart" class="plot" role="img" aria-labelledby="breakdown-title"></div>
+  </section>
+  <section class="panel reported" aria-labelledby="table-title">
+    <h2 id="table-title">Selected materials</h2>
+    <p class="secondary">Select a material to update both charts. All rows follow the period, event type and technology filters.</p>
+    <div class="table-scroll"><table class="comparison-table" aria-labelledby="table-title">
+      <thead id="materials-head"></thead><tbody id="materials-body"></tbody>
+    </table></div>
+  </section>
+  <footer class="notes">
+    <p>Scores cover scheduled asset construction, maintenance and end of life. They include signed inventory contributions. The undated view covers inventoried maintenance with no scheduled year.</p>
+    <p id="timing-note"></p>
+    <p id="display-precision"></p>
+    <p>Open any scenario from its total card to inspect individual technologies and events in the detailed pivot.</p>
+  </footer>
+</main>
+<script id="lifecycle-data" type="application/json">__LIFECYCLE_DATA__</script>
+<script>__PLOTLY__</script>
+<script>
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('lifecycle-data').textContent);
+const names = data.scenarioViews.map(view => view.name);
+const reference = 'SPS4';
+const referenceIndex = names.indexOf(reference);
+const colors = ['#0066b0', '#b84d00', '#843f90', '#007d55'];
+const phases = ['Construction', 'Maintenance', 'End of life'];
+const selections = ['Aluminium', 'Copper', 'Cobalt', 'Graphite', 'Iron', 'Lithium', 'Neodymium', 'Nickel'];
+const indicator = $('indicator'), period = $('period'), phase = $('phase'), group = $('group'), unit = $('unit');
+const breakdown = $('breakdown');
+const number = new Intl.NumberFormat('en-CH', {maximumSignificantDigits: 5});
+const percent = new Intl.NumberFormat('en-CH', {maximumFractionDigits: 1, signDisplay: 'exceptZero'});
+const plotConfig = {responsive: true, displayModeBar: false};
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+$('subtitle').textContent = `${names.join(' · ')} · baseline scenarios · ecoinvent 3.12 cutoff`;
+$('display-precision').textContent = `Amounts below ${data.displayMinimumKg} kg in magnitude display as zero after aggregation. The annual CSV retains full precision.`;
+$('timing-note').textContent = data.scoreTiming === 'linear event-year interpolation'
+  ? 'Scores per reference bundle interpolate linearly between year-specific SWEET-SURE Premise databases. Scores after 2050 use the 2050 edition where matched. Undated events and suppliers without a matching endpoint use their ledger edition.'
+  : 'Scores per reference bundle use the database edition assigned to each inventory line.';
+for (const family of new Set(data.indicators.map(entry => entry.family))) {
+  const options = node('optgroup');
+  options.label = family;
+  data.indicators.forEach((entry, index) => { if (entry.family === family) options.append(new Option(entry.name, index)); });
+  indicator.append(options);
+}
+const copper = data.indicators.findIndex(entry => entry.name === 'Copper');
+indicator.value = copper < 0 ? '0' : String(copper);
+phases.forEach((label, index) => phase.add(new Option(label, index)));
+data.groups.forEach((label, index) => group.add(new Option(label, index)));
+
+function readRows(rows, selected, inPeriod) {
+  const result = {
+    materials: data.indicators.map(() => 0), yearly: new Map(),
+    phases: phases.map(() => 0), groups: data.groups.map(() => 0)
+  };
+  for (const [year, event, sector, ...scores] of rows) {
+    if (!inPeriod(year) || (phase.value !== 'all' && event !== Number(phase.value))
+        || (group.value !== 'all' && sector !== Number(group.value))) continue;
+    scores.forEach((value, index) => { result.materials[index] += value; });
+    const amount = scores[selected];
+    result.yearly.set(year, (result.yearly.get(year) ?? 0) + amount);
+    result.phases[event] += amount;
+    result.groups[sector] += amount;
+  }
+  return result;
+}
+
+function requestedYears() {
+  const [start, end] = data.years;
+  const ranges = {projection: [2025, 2050], later: [2051, end], full: [start, end], undated: [0, 0]};
+  return ranges[period.value];
+}
+
+function chartLayout(label) {
+  return {
+    height: 390, margin: {l: 66, r: 22, t: 18, b: 65},
+    font: {family: 'system-ui, sans-serif', color: '#132527'},
+    paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+    legend: {orientation: 'h', x: 0, y: -0.21},
+    yaxis: {title: {text: label}, gridcolor: '#e3ece9', zerolinecolor: '#9fb6b5', automargin: true}
+  };
+}
+
+function visibleAmount(value) {
+  return Math.abs(value) < data.displayMinimumKg ? 0 : value;
+}
+
+function timeSeries(results, years, scale, cumulative = false) {
+  const undated = years.length === 1 && years[0] === 0;
+  return results.map((result, index) => {
+    let running = 0;
+    const y = years.map(year => {
+      const amount = result.yearly.get(year) ?? 0;
+      running += amount;
+      return visibleAmount(cumulative ? running : amount) * scale;
+    });
+    return {
+      x: undated ? ['Undated'] : years, y, name: names[index],
+      type: undated ? 'bar' : 'scatter', mode: undated ? undefined : 'lines',
+      marker: {color: colors[index]}, line: {color: colors[index], width: 4},
+      hovertemplate: `%{y:,.5g} ${unit.value}<extra>${names[index]}</extra>`
+    };
+  });
+}
+
+function render() {
+  const selected = Number(indicator.value);
+  const [start, end] = requestedYears();
+  const undated = period.value === 'undated';
+  const results = data.scenarioRows.map(rows => readRows(rows, selected, year => year >= start && year <= end));
+  const scale = unit.value === 't' ? 1 / 1000 : 1;
+  const format = amount => number.format(visibleAmount(amount) * scale);
+  const label = `${data.indicators[selected].name} (${unit.value})`;
+  const baseline = referenceIndex < 0 ? undefined : visibleAmount(results[referenceIndex].materials[selected]);
+  $('cards').replaceChildren(...results.map((result, index) => {
+    const card = node('article');
+    card.className = 'scenario';
+    card.style.setProperty('--series', colors[index]);
+    const link = node('a', names[index]);
+    link.href = data.scenarioViews[index].url;
+    const value = visibleAmount(result.materials[selected]);
+    const delta = baseline === undefined ? `${reference} scores unavailable`
+      : baseline === 0 ? `${reference} total is zero`
+      : `${percent.format(100 * (value - baseline) / Math.abs(baseline))}% vs ${reference}`;
+    card.append(link, node('strong', `${format(value)} ${unit.value}`),
+      node('small', index === referenceIndex ? 'Reference scenario' : delta));
+    return card;
+  }));
+
+  const years = Array.from({length: Math.max(0, end - start + 1)}, (_, index) => start + index);
+  $('timeline-title').textContent = undated ? 'Undated totals' : 'Annual amounts';
+  const timelineLayout = {
+    ...chartLayout(label), barmode: 'group', hovermode: 'x unified',
+    xaxis: {type: undated ? 'category' : 'linear', tickformat: 'd', automargin: true}
+  };
+  Plotly.react('trend-chart', timeSeries(results, years, scale), timelineLayout, plotConfig);
+  $('cumulative-view').hidden = undated;
+  if (!undated) {
+    $('cumulative-range').textContent = `Amounts accumulated from ${start} through each year, ending in ${end}.`;
+    Plotly.react('cumulative-chart', timeSeries(results, years, scale, true), timelineLayout, plotConfig);
+  }
+
+  const byPhase = breakdown.value === 'phase';
+  $('breakdown-title').textContent = byPhase ? 'Totals by event type' : 'Totals by technology group';
+  const labels = byPhase ? phases : data.groups;
+  const filter = byPhase ? phase : group;
+  const indices = labels.map((_, index) => index).filter(index => filter.value === 'all' || index === Number(filter.value));
+  const parts = results.map((result, index) => ({
+    x: indices.map(i => labels[i]), y: indices.map(i => visibleAmount(result[byPhase ? 'phases' : 'groups'][i]) * scale),
+    type: 'bar', name: names[index], marker: {color: colors[index]},
+    hovertemplate: `%{x}<br>%{y:,.5g} ${unit.value}<extra>${names[index]}</extra>`
+  }));
+  Plotly.react('breakdown-chart', parts, {
+    ...chartLayout(label), barmode: 'group',
+    xaxis: {type: 'category', tickangle: byPhase ? 0 : -22, automargin: true}
+  }, plotConfig);
+
+  const head = node('tr');
+  head.append(node('th', `Indicator (${unit.value})`), ...names.map(name => node('th', name)));
+  for (const cell of head.cells) cell.scope = 'col';
+  $('materials-head').replaceChildren(head);
+  const indicesForTable = new Set(selections.map(name => data.indicators.findIndex(entry => entry.name === name)));
+  indicesForTable.add(selected);
+  $('materials-body').replaceChildren(...[...indicesForTable].filter(index => index >= 0).sort((a,b) => a - b).map(index => {
+    const row = node('tr');
+    const heading = node('th');
+    heading.scope = 'row';
+    const button = node('button', data.indicators[index].name);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(index === selected));
+    button.addEventListener('click', () => {
+      indicator.value = String(index);
+      render();
+      $('materials-body').querySelector('[aria-pressed="true"]').focus();
+    });
+    if (index === selected) row.dataset.selected = '';
+    heading.append(button);
+    row.append(heading, ...results.map(result => node('td', format(result.materials[index]))));
+    return row;
+  }));
+}
+
+[indicator, period, phase, group, unit, breakdown].forEach(control => control.addEventListener('change', render));
+render();
+</script>
+</body>
+</html>

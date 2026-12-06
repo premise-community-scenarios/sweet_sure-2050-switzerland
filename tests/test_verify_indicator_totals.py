@@ -103,7 +103,7 @@ def test_both_solvers_verify_analytical_score_and_record_backend(tmp_path, solve
 
 def test_wrong_indicator_totals_fail_verification(tmp_path):
     with pytest.raises(AssertionError):
-        verify(make_case(tmp_path, incorrect=True), [2020])
+        verify(make_case(tmp_path, incorrect=True), [2020], solver="superlu")
     assert not (tmp_path / "results_independent_validation.json").exists()
 
 

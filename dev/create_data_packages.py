@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter
-from contextlib import chdir
+from contextlib import chdir, nullcontext
 import csv
 from datetime import datetime, timezone
 import hashlib
@@ -44,6 +44,12 @@ def parse_args(argv=None):
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dev")
     parser.add_argument("--model", default="remind", choices=["remind", "image"])
     parser.add_argument("--pathway", default="SSP2-PkBudg1000")
+    parser.add_argument(
+        "--clic-archive",
+        type=Path,
+        default=os.environ.get("SWEET_CLIC_ARCHIVE"),
+        help="Use an exact local Premise CLIC archive snapshot for all years.",
+    )
     parser.add_argument(
         "--scenarios",
         nargs="+",
@@ -155,7 +161,7 @@ def build_plan(args):
                 "Variable labels must match exactly, including whitespace."
             )
 
-    return {
+    plan = {
         "project": args.project,
         "source_db": args.source_db,
         "source_version": SOURCE_VERSION,
@@ -174,6 +180,18 @@ def build_plan(args):
         "resources": resources,
         "output_dir": str(args.output_dir),
     }
+    if args.clic_archive is not None:
+        archive = args.clic_archive.expanduser().resolve()
+        plan["clic_archive"] = {"path": str(archive), "sha256": file_hash(archive)}
+    metal_requirements = (
+        args.datapackage.parent / "configuration_file/refined_metal_inputs.yaml"
+    )
+    if metal_requirements.is_file():
+        plan["refined_metal_requirements"] = {
+            "path": str(metal_requirements),
+            "sha256": file_hash(metal_requirements),
+        }
+    return plan
 
 
 def resolve_key(explicit_key, notebook=NOTEBOOK):
@@ -212,6 +230,18 @@ def run_build(args, plan, key):
         import bw2data as bd
         from datapackage import Package
         import premise
+        import yaml
+
+        try:
+            from dev.premise_external_inventories import (
+                bind_external_supplier_identities,
+                register_external_requirements,
+            )
+        except ModuleNotFoundError:
+            from premise_external_inventories import (
+                bind_external_supplier_identities,
+                register_external_requirements,
+            )
 
         if args.project not in bd.projects:
             raise ValueError(f"Brightway project does not exist: {args.project}")
@@ -225,6 +255,22 @@ def run_build(args, plan, key):
             premise.clear_cache()
 
         package = Package(str(args.datapackage))
+        configuration = yaml.safe_load(
+            Path(plan["resources"]["config"]["path"]).read_text()
+        )
+        metal_requirements = plan.get("refined_metal_requirements")
+        metals = (
+            yaml.safe_load(Path(metal_requirements["path"]).read_text())
+            if metal_requirements
+            else {}
+        )
+        options = {}
+        if "clic_archive" in plan:
+            options["clic_options"] = {
+                "archive_path": plan["clic_archive"]["path"],
+                "offline": True,
+                "freshness": "snapshot",
+            }
         for index, scenario in enumerate(plan["scenarios"], 1):
             name = f"{args.model}-{args.pathway}-stem-{scenario}"
             print(f"[{index}/{len(plan['scenarios'])}] Building {name}", flush=True)
@@ -244,7 +290,14 @@ def run_build(args, plan, key):
                 biosphere_name=args.biosphere,
                 key=key,
                 use_absolute_efficiency=True,
+                **options,
             )
+            supplier_audit = args.output_dir / f"{name}.supplier_identities.json"
+            uses_clic = hasattr(getattr(builder, "datapackage", None), "_clic_provider")
+            if uses_clic:
+                register_external_requirements(
+                    builder.datapackage, package, configuration, metals
+                )
             try:
                 from dev.stem_efficiency import absolute_stem_efficiencies
                 from dev.premise_compat import preserve_pathways_mappings
@@ -262,8 +315,16 @@ def run_build(args, plan, key):
                 from stem_electric_boilers import swiss_electric_boilers
                 from stem_stationary_energy import swiss_stationary_energy
             with (
+                (
+                    bind_external_supplier_identities(supplier_audit, configuration)
+                    if uses_clic
+                    else nullcontext()
+                ),
                 absolute_stem_efficiencies(
-                    args.source_db, args.output_dir / f"{name}.efficiencies.json"
+                    args.source_db,
+                    args.output_dir / f"{name}.efficiencies.json",
+                    scenario_data=plan["resources"]["scenario_data"]["path"],
+                    scenario=scenario,
                 ),
                 swiss_stem_heat_pumps(
                     plan["resources"]["scenario_data"]["path"],
@@ -323,6 +384,8 @@ def run_build(args, plan, key):
                 "package": str(archive),
                 "package_sha256": file_hash(archive),
             }
+            if uses_clic:
+                manifest["supplier_identity_audit_sha256"] = file_hash(supplier_audit)
             archive.with_suffix(".build.json").write_text(
                 json.dumps(manifest, indent=2) + "\n"
             )

@@ -1,0 +1,382 @@
+# Each numerical reference is a physical bill of materials or a published
+# engineering estimate. Comparisons to refined supply are screening ratios.
+wind:
+  equipment: wind
+  basis: kWe
+  source: https://apps.openei.org/EMPD/overview/wind
+  reference: EMPD tables 5 and 6, land-based plant with foundation, cabling and substation
+  comparability: same technology, variable plant boundary
+  metals:
+    Iron and steel alloys: [116, 194]
+    Aluminium alloys: [2.9, 4.2]
+    Copper: [1.4, 5.0]
+  metal_references:
+    Copper: https://publications.jrc.ec.europa.eu/repository/handle/JRC119941
+hydro_equipment:
+  equipment: 'river|reservoir|pumped'
+  basis: kWe
+  source: https://www.mdpi.com/1996-1073/19/15/3501#app1-energies-19-03501
+  reference: Iceland run-of-river study Table A6, sum of generator, controls, transformer, cables and valve
+  comparability: equipment-only comparator, hydro technology analogue for reservoir and pumped storage
+  metals:
+    Iron and steel alloys: [9.726, 9.726]
+    Copper: [0.691, 0.691]
+    Aluminium alloys: [0.221, 0.221]
+hydro_whole:
+  equipment: 'river|reservoir|pumped'
+  basis: kWe
+  source: https://pubs.rsc.org/en/content/articlepdf/2025/se/d4se01484g?page=search#page=8
+  reference: Table 6, large hydro construction; iron as the ferrous bulk proxy
+  comparability: plant analogue, civil works and dam size vary widely
+  metals:
+    Iron and steel alloys: [60.12864, 60.12864]
+    Copper: [0.8746, 0.8746]
+    Aluminium alloys: [1.58521, 1.58521]
+geothermal:
+  equipment: geothermal
+  basis: kWe
+  source: https://publications.anl.gov/anlpubs/2010/09/67933.pdf#page=21
+  reference: Argonne Table 2a, modeled EGS-20 and EGS-50 plants including wells and piping
+  comparability: enhanced geothermal analogue; confirm well-field drilling per kWe before applying
+  metals:
+    Iron and steel alloys: [1175, 1204]
+    Aluminium alloys: [42.6, 45.2]
+gas_turbine:
+  equipment: 'ccgt|ccgt_ccs|ocgt'
+  basis: kWe
+  source: https://pubs.rsc.org/en/content/articlepdf/2025/se/d4se01484g?page=search#page=8
+  reference: Table 4, natural gas power system; plants only, exclude pipeline and operating fuels
+  comparability: reference NG plant, simple cycle and carbon capture are analogues
+  metals:
+    Iron and steel alloys: [31.03, 31.438]
+    Aluminium alloys: [0.204, 0.204]
+nuclear:
+  equipment: nuclear
+  basis: kWe
+  source: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:52025SC0160
+  reference: Table 9, nuclear plant construction
+  comparability: installed plant; nuclear has a reference construction inventory only
+  metals:
+    Iron and steel alloys: [12.82, 68.36]
+    Aluminium alloys: [0.02, 0.24]
+    Copper: [0.69, 2.0]
+lfp:
+  equipment: 'battery_.*_lfp'
+  basis: kWh_storage
+  source: https://publications.jrc.ec.europa.eu/repository/bitstream/JRC141715/JRC141715_01.pdf#page=106
+  reference: JRC141715 Annex II Table II.1, LFP chemistry
+  comparability: contained chemistry benchmark; full engineered pack includes housing and BMS
+  metals:
+    Lithium: [0.09, 0.09]
+    Copper: [0.43, 0.43]
+    Aluminium alloys: [0.26, 0.26]
+    Phosphorus: [0.39, 0.39]
+lfp_module:
+  equipment: 'battery_.*_lfp'
+  basis: kWh_storage
+  source: https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/aenm.202100771
+  reference: Porzio and Scown Table 3, modeled LFP cell and module metals including cases and collectors
+  comparability: 10 kWh module, outside enclosure and installation hardware excluded
+  metals:
+    Copper: [0.51965, 0.51965]
+    Aluminium alloys: [0.48183, 0.48183]
+lfp_pack:
+  equipment: 'battery_.*_lfp'
+  basis: kWh_storage
+  source: https://www.iris.santannapisa.it/retrieve/68e04926-409a-4509-9507-0ec67f59ef50/Picatoste%20et%20al_2024_Comparing%20circularity%20and%20life%20cycle%20env%20perf%20EVB_RCR.pdf#page=4
+  reference: Picatoste et al. Table 1, 26.6 kWh complete LFP pack, legacy car design
+  comparability: separate pack analogue; copper cells only, aluminium includes housing and cooling
+  divide_by: 26.6
+  metals:
+    Copper: [20.7, 20.7]
+    Aluminium alloys: [94.8, 94.8]
+    Iron and steel alloys: [36.0, 36.0]
+pv_silver:
+  equipment: 'pv_.*'
+  basis: kWp
+  source: https://download-files.wixmp.com/ugd/8db1c4_4bced7fc52ca46d682b0c52caa0d38ab.pdf#page=22
+  reference: ITRPV 16th edition, 2024 PERC, TOPCon, and SHJ cell silver consumption
+  comparability: cell-manufacturing input; the plant score also includes inverters and other equipment
+  metals:
+    Silver: [0.009, 0.0167]
+brine_small:
+  equipment: 'pump_home'
+  basis: kWth
+  source: https://www.bafu.admin.ch/dam/de/sd-web/nvfAUu7H1nBr/life-cycle-inventories-of-heating.pdf#page=32
+  reference: FOEN heating LCI, 7 and 15 kW brine-water units only
+  comparability: source-lineage check, separate borehole and site kit
+  metals:
+    Iron and steel alloys: [8.8, 16.3714]
+    Copper: [2.0667, 3.7857]
+brine_large:
+  equipment: 'pump_services|pump_industry'
+  basis: kWth
+  source: https://www.bafu.admin.ch/dam/de/sd-web/nvfAUu7H1nBr/life-cycle-inventories-of-heating.pdf#page=32
+  reference: FOEN heating LCI, 15 and 50 kW brine-water units only
+  comparability: equipment analogue; check source lineage, heat source and size
+  metals:
+    Iron and steel alloys: [5.56, 8.8]
+    Copper: [1.286, 2.0667]
+heat_pump_oem:
+  equipment: pump_home
+  basis: kWth
+  source: https://www.kiwa.com/globalassets/germany/veroffentlichte-epds/2023/1123/epd-kiwa-ee-272-en.pdf/#page=4
+  reference: Vaillant 114 kg outdoor air-water unit at 5.4 kWth, model-specific manual rating
+  comparability: independent OEM with different heat source; excludes borehole and indoor equipment
+  metals:
+    Iron and steel alloys: [12.88, 12.88]
+    Copper: [2.53, 2.53]
+    Aluminium alloys: [1.48, 1.48]
+residential_gas:
+  equipment: 'gas_boiler_residential|biogas_boiler_(services|industry)|hydrogen_boiler_(services|industry)'
+  basis: kWth
+  source: https://www.greenbooklive.com/pdfdocs/en15804epd/BREGENEPD000750.pdf#page=3
+  reference: Vaillant ecoTEC plus 20–30 kW boiler; reported bounds on product weight and steel/aluminium shares
+  comparability: independent OEM product BOM; boiler size and burner fuel differ
+  metals:
+    Iron and steel alloys: [0.6942, 1.3545]
+    Aluminium alloys: [0.0706, 0.1355]
+large_gas_boiler:
+  equipment: 'gas_furnace_.*|biogas_boiler_.*|hydrogen_boiler_.*'
+  basis: kWth
+  source: https://www.mdpi.com/1996-1073/13/17/4469#table_body_display_energies-13-04469-t001
+  reference: Alam et al. Table 1, 500 kW gas unit
+  comparability: ecoinvent-derived analogue; different fuels or sizes can have different construction
+  metals:
+    Iron and steel alloys: [5, 5]
+    Copper: [0.126, 0.126]
+    Aluminium alloys: [0.312, 0.312]
+oil_boiler:
+  equipment: 'oil_(home|industry|services)'
+  basis: kWth
+  source: https://www.mdpi.com/1996-1073/13/17/4469#table_body_display_energies-13-04469-t001
+  reference: Alam et al. Table 1, 500 kW oil unit
+  comparability: ecoinvent-derived analogue, sizes differ
+  metals:
+    Iron and steel alloys: [4.85, 4.85]
+    Copper: [0.25, 0.25]
+    Aluminium alloys: [0.15, 0.15]
+solar_thermal:
+  equipment: 'solar_(space|water|large)'
+  basis: kWth
+  source: https://esu-services.ch/fileadmin/download/publicLCI/stucki-2010-Solar-Collector.pdf#page=8
+  reference: Stucki et al. flat plate absorber designs; IEA SHC convention of 0.7 kWth per m²
+  comparability: common LCI ancestry; collector only, whole solar systems add piping and tanks
+  divide_by: 0.7
+  metals:
+    Copper: [1.73, 2.82]
+    Aluminium alloys: [3.93, 5.34]
+electric_space:
+  equipment: 'electric_space'
+  basis: kWth
+  source: https://ec.europa.eu/info/law/better-regulation/api/download/090166e50b700f8d#page=68
+  reference: EU preparatory study annex A4-19 fixed 1 kW local heater
+  comparability: local space-heater analogue
+  metals:
+    Iron and steel alloys: [3.75, 3.75]
+    Copper: [0.307, 0.307]
+    Aluminium alloys: [0.307, 0.307]
+biomass_orc:
+  equipment: 'wood_chp_(small|industry|district|ccs)'
+  basis: kWe
+  source: https://www.mdpi.com/1996-1073/13/7/1835
+  reference: Tables 1 and 3, ORC module 98 kWe CHP and 150 kWe power-only modes
+  comparability: ORC-only analogue, no whole biomass boiler or CCS equipment
+  metals:
+    Iron and steel alloys: [35.4667, 54.2857]
+    Copper: [3.4, 5.2041]
+    Aluminium alloys: [0.01333, 0.02041]
+sofc:
+  equipment: 'gas_fuel_cell_.*|hydrogen_fuel_cell_(district|industry|services)'
+  basis: kWe
+  source: https://eprints.whiterose.ac.uk/id/eprint/139976/7/1-s2.0-S0306261918317306-main.pdf#page=13
+  reference: Smith et al. Table A1, 68.88 kg NiO per 100 kWe times the Ni mass fraction
+  comparability: stack-only SOFC analogue; use only when the model chemistry matches
+  metals:
+    Nickel: [0.5413, 0.5413]
+pem:
+  equipment: pem_initial
+  basis: kW_H2_LHV
+  source: https://www.energy.gov/sites/default/files/2023-07/doe-critical-material-assessment_07312023.pdf#page=248
+  reference: DOE Table B.16, 0.04–0.26 kg Pt, 0.06–0.45 kg Ir, 32–277 kg Ti per MW electrical input
+  comparability: compare first stack; converted with STEM proxy 0.6175657 MW H2 LHV per MW electrical input
+  divide_by: 617.5656979166667
+  metals:
+    Platinum: [0.04, 0.26]
+    Iridium: [0.06, 0.45]
+    Titanium: [32, 277]
+soec:
+  equipment: soec_initial
+  basis: kW_H2_LHV
+  source: https://www.energy.gov/sites/default/files/2023-07/doe-critical-material-assessment_07312023.pdf#page=248
+  reference: DOE Table B.16, Badgett et al. first-fit SOEC composition
+  comparability: single SOEC design; converted with STEM proxy 0.7880221 MW H2 LHV per MW electrical input
+  divide_by: 788.0220646178094
+  metals:
+    Nickel: [1184, 1184]
+    Zirconium: [814, 814]
+    Yttrium: [138, 138]
+    Lanthanum: [74, 74]
+    Manganese: [25, 25]
+    Strontium: [21, 21]
+    Cobalt: [5, 5]
+soec_koj:
+  equipment: soec_initial
+  basis: kW_H2_LHV
+  source: https://static-content.springer.com/esm/art%3A10.1186%2Fs13705-024-00497-6/MediaObjects/13705_2024_497_MOESM1_ESM.pdf#page=5
+  reference: Koj et al. 2024, Tables A8–A9, 246.56 kg Ni and 95.36 kg ZrO2 x 0.74034 per MWe
+  comparability: first-fit SOEC stack, design-specific, same electricity-to-hydrogen conversion as the model
+  divide_by: 788.0220646178094
+  metals:
+    Nickel: [246.56, 246.56]
+    Zirconium: [70.60, 70.60]
+smr:
+  equipment: 'smr_initial|smr_ccs_initial'
+  basis: kW_H2_LHV
+  source: https://static-content.springer.com/esm/art%3A10.1186%2Fs13705-024-00497-6/MediaObjects/13705_2024_497_MOESM1_ESM.pdf#page=6
+  reference: Table A11, 5000 kg H2/h at 120 MJ/kg LHV
+  comparability: engineering analogue at comparable scale; CCS adds a separate hardware scope
+  divide_by: 166666.66666666667
+  metals:
+    Iron and steel alloys: [400000, 400000]
+    Aluminium alloys: [3500, 3500]
+    Copper: [100, 100]
+    Nickel: [300, 300]
+    Zinc: [300, 300]
+digester:
+  equipment: biogas_farm
+  basis: kW_fuel_LHV
+  source: https://www2.mst.dk/udgiv/publications/2010/978-87-92668-03-5/html/helepubl_eng.htm
+  reference: Danish EPA Table F.23, 10,800 kg reinforcing steel plus 1,300 kg stainless steel; STEM rating used for normalization
+  comparability: same inventory ancestry and covered digester scope only
+  divide_by: 276.2326388888889
+  metals:
+    Iron and steel alloys: [12100, 12100]
+car_ice:
+  equipment: 'passenger car, (gasoline|compressed gas|diesel), .*|(?:gasoline|diesel)_mild_hybrid_.*'
+  basis: vehicle
+  source: https://www.oeko.de/fileadmin/oekodoc/ELV_IA_supporting-study_final_report.pdf#page=105
+  reference: EU study Table 2-1 2020 ICEV fleet estimate, combined steel and cast iron and combined aluminium alloys
+  comparability: post-depollution and battery excluded, class and weight vary
+  metals:
+    Iron and steel alloys: [754, 754]
+    Aluminium alloys: [119, 119]
+    Copper: [14, 14]
+car_bev_shell:
+  equipment: 'passenger car, battery electric, .*'
+  basis: vehicle
+  source: https://www.oeko.de/fileadmin/oekodoc/ELV_IA_supporting-study_final_report.pdf#page=105
+  reference: EU study Table 2-1 2020 BEV fleet estimate, combined steel and cast iron and combined aluminium alloys
+  comparability: post-depollution and battery excluded; screening floor for a whole BEV
+  metals:
+    Iron and steel alloys: [658, 658]
+    Aluminium alloys: [185, 185]
+    Copper: [35, 35]
+car_bev_iea:
+  equipment: 'passenger car, battery electric, medium SUV'
+  basis: vehicle
+  source: https://www.iea.org/data-and-statistics/charts/minerals-used-in-electric-cars-compared-to-conventional-cars
+  reference: IEA minerals in electric vehicles, illustrative 75 kWh NMC622 BEV
+  comparability: close to the model's 77.2 kWh Medium SUV, finished metal reported
+  metals:
+    Copper: [53.2, 53.2]
+    Lithium: [8.9, 8.9]
+    Nickel: [39.9, 39.9]
+    Manganese: [24.5, 24.5]
+    Cobalt: [13.3, 13.3]
+full_ice_ta:
+  equipment: 'passenger car, gasoline, medium, EURO-6d'
+  basis: vehicle
+  source: https://ars.els-cdn.com/content/image/1-s2.0-S0921344920301415-mmc1.xlsx
+  reference: Iglesias-Émbil et al., supporting file appendices C–E, 5.81 g ICEV
+  comparability: empirical finished-element masses in two specific cars, not an upstream purchasing inventory
+  metals:
+    Tantalum: [0.00581, 0.00581]
+full_bev_ta:
+  equipment: 'passenger car, battery electric, medium SUV'
+  basis: vehicle
+  source: https://ars.els-cdn.com/content/image/1-s2.0-S0921344920301415-mmc1.xlsx
+  reference: Iglesias-Émbil et al., supporting file appendices C–E, 11.51 g BEV
+  comparability: empirical finished-element mass in a specific car
+  metals:
+    Tantalum: [0.01151, 0.01151]
+car_ice_silver:
+  equipment: 'passenger car, (gasoline|compressed gas|diesel), .*|(?:gasoline|diesel)_mild_hybrid_.*'
+  basis: vehicle
+  source: https://silverinstitute.org/wp-content/uploads/2021/01/SilverAutomotive_MmktTR2021.pdf#page=14
+  reference: Metals Focus market survey estimate, conventional light-duty vehicle
+  comparability: typical contained silver; compare with a material path plus upstream electronics purchases
+  metals:
+    Silver: [0.015, 0.028]
+car_bev_silver:
+  equipment: 'passenger car, battery electric, .*'
+  basis: vehicle
+  source: https://silverinstitute.org/wp-content/uploads/2021/01/SilverAutomotive_MmktTR2021.pdf#page=14
+  reference: Metals Focus market survey estimate, battery-electric light-duty vehicle
+  comparability: typical contained silver; compare with a material path plus upstream electronics purchases
+  metals:
+    Silver: [0.025, 0.050]
+car_hybrid_silver:
+  equipment: 'passenger car, plugin gasoline hybrid, .*|(?:gasoline|diesel)_hybrid_.*'
+  basis: vehicle
+  source: https://silverinstitute.org/silver-consumption-global-automotive-sector-approach-90-million-ounces-by-2025/
+  reference: Metals Focus market survey estimate, hybrid light-duty vehicle
+  comparability: typical contained silver and broad hybrid category
+  metals:
+    Silver: [0.018, 0.034]
+diesel_truck_oem:
+  equipment: 'lorry production, diesel, 26 metric ton'
+  basis: vehicle
+  source: https://www.renault-trucks.com/sites/default/files/2024-07/D%20EN.pdf#page=4
+  reference: Renault D diesel rigid vehicle and brother C regional model, manufacturer material declarations
+  comparability: OEM vehicle designs; chassis and vehicle variants differ
+  metals:
+    Iron and steel alloys: [3240, 7407]
+    Aluminium alloys: [188, 336]
+    Copper: [37, 47]
+bev_truck_oem:
+  equipment: 'lorry production, battery electric, 26 metric ton'
+  basis: vehicle
+  source: https://www.renault-trucks.com/sites/default/files/2024-07/D%20E-Tech%20EN.pdf#page=4
+  reference: Renault E-Tech D rigid vehicle, four batteries, 7373.3 kg total declared
+  comparability: OEM vehicle analogue; capacity and complete battery scope can differ
+  metals:
+    Iron and steel alloys: [4557, 4557]
+    Aluminium alloys: [378.5, 378.5]
+    Copper: [383.2, 383.2]
+bev_van_oem:
+  equipment: 'lorry production, battery electric, 3.5 metric ton'
+  basis: vehicle
+  source: https://www.renault-trucks.com/sites/default/files/2026-04/renaullt-trucks-master-e-tech-eng_0.pdf#page=4
+  reference: Renault E-Tech Master 4x2 at 87 kWh, manufacturer material declaration
+  comparability: OEM van with 323 kg of battery mass grouped separately
+  metals:
+    Iron and steel alloys: [1407, 1407]
+    Aluminium alloys: [232, 232]
+    Copper: [44, 44]
+diesel_bus:
+  equipment: 'passenger bus, diesel, 13m single deck urban bus, EURO-VI'
+  basis: vehicle
+  source: https://www.theseus.fi/bitstreams/b465ce3d-2653-4f3c-840b-21f0a41b9a92/download#page=66
+  reference: Kärnä 2012, Appendix 2/1, Volvo 8500 and Kabus diesel urban buses
+  comparability: BOM examples with separately reported electrical equipment and brass
+  metals:
+    Copper: [109, 163]
+electric_bus:
+  equipment: 'passenger bus, battery electric - overnight charging, 13m single deck urban bus'
+  basis: vehicle
+  source: https://www.theseus.fi/bitstreams/b465ce3d-2653-4f3c-840b-21f0a41b9a92/download#page=66
+  reference: Kärnä 2012, Appendix 2/1, new and converted battery-electric urban buses
+  comparability: BOM examples with separately reported motors, battery, electrical equipment and brass
+  metals:
+    Copper: [208, 219]
+heavy_diesel_fleet:
+  equipment: 'lorry production, diesel, 26 metric ton'
+  basis: vehicle
+  source: https://www.acea.auto/files/HDV-EPR-Scheme-Final-Report.pdf#page=67
+  reference: 2025 ACEA fleet study, average rigid and articulated EU trucks
+  comparability: independent fleet analogue; carbon steel alone and variable vehicle scale
+  metals:
+    Iron and steel alloys: [5061, 12097]
+    Copper: [23, 59]
+    Aluminium alloys: [728, 2049]

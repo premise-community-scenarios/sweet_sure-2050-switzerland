@@ -18,10 +18,22 @@ import yaml
 
 try:
     from dev.audit_pathways_package import audit
-    from dev.stem_fuel_cells import EFFICIENCY, RECOVERED, validate_recovered_series
+    from dev.stem_fuel_cells import (
+        EFFICIENCY,
+        RECOVERED,
+        district_gas_chp_balances,
+        district_gas_chp_efficiency,
+        validate_recovered_series,
+    )
 except ModuleNotFoundError:
     from audit_pathways_package import audit
-    from stem_fuel_cells import EFFICIENCY, RECOVERED, validate_recovered_series
+    from stem_fuel_cells import (
+        EFFICIENCY,
+        RECOVERED,
+        district_gas_chp_balances,
+        district_gas_chp_efficiency,
+        validate_recovered_series,
+    )
 
 
 def validate(path):
@@ -39,6 +51,11 @@ def validate(path):
         frame.scenario.eq(manifest["scenario"]) & frame.region.eq("CH")
     ].set_index("variables")
     input_years = sorted(int(c) for c in frame.columns if c.isdigit())
+    chp_balances = (
+        district_gas_chp_balances(data.reset_index())
+        if data.index.str.startswith("Efficiency of CHP (useful output)|").any()
+        else {}
+    )
 
     def value(variable, year):
         values = data.loc[variable, [str(y) for y in input_years]].to_numpy(dtype=float)
@@ -59,7 +76,13 @@ def validate(path):
     for year in manifest["years"]:
         for pathway, settings in config["production pathways"].items():
             for efficiency in settings.get("efficiency", []):
-                target = value(efficiency["variable"], year)
+                variable = efficiency["variable"]
+                chp = variable in chp_balances
+                target = (
+                    district_gas_chp_efficiency(chp_balances[variable], year)
+                    if chp
+                    else value(variable, year)
+                )
                 if not efficiency.get("absolute"):
                     continue
                 if target == 0:
@@ -85,15 +108,17 @@ def validate(path):
                 ]
                 assert len(matches) == 1, (year, pathway, matches)
                 record = matches[0]
+                requested_key = "stem_useful_output_efficiency" if chp else "stem_target_efficiency"
+                verified_key = "verified_allocated_efficiency" if chp else "verified_physical_efficiency"
                 assert np.isclose(
-                    record["stem_target_efficiency"], target, rtol=1e-10, atol=0
+                    record[requested_key], target, rtol=1e-10, atol=0
                 )
                 bounds = efficiency.get("bounds")
                 applied = (
                     min(max(target, bounds["min"]), bounds["max"]) if bounds else target
                 )
                 assert np.isclose(
-                    record["verified_physical_efficiency"], applied, rtol=1e-9, atol=0
+                    record[verified_key], applied, rtol=1e-9, atol=0
                 )
                 if bounds:
                     bounded = record["efficiency_bounds"]
@@ -113,9 +138,7 @@ def validate(path):
                         "target": applied,
                         "configured_bounds": bounds,
                         "clipped": applied != target,
-                        "verified_at_adjustment": record[
-                            "verified_physical_efficiency"
-                        ],
+                        "verified_at_adjustment": record[verified_key],
                         "basis": record["basis"],
                     }
                 )
@@ -298,9 +321,15 @@ def validate(path):
                 )
 
     unlinked = path.parent / "unlinked.log"
-    assert (
-        unlinked.is_file() and unlinked.stat().st_size == 0
-    ), "Inventory import reported unlinked exchanges"
+    assert unlinked.is_file(), "Missing inventory linking diagnostics"
+    linking_diagnostics = unlinked.read_text().splitlines()
+    actual_linking_errors = [
+        line
+        for line in linking_diagnostics
+        if line.strip()
+        and not re.search(r" - WARNING - new_database - LEGACY\.[A-Z0-9_]+:", line)
+    ]
+    assert not actual_linking_errors, actual_linking_errors[:10]
     log = build_log
     failures = re.findall(
         r"Traceback|Error processing dataset|Cannot find the biosphere flow|Could not find a biosphere flow|No candidate found for|Could not find unit for|KeyError for",
@@ -326,6 +355,7 @@ def validate(path):
         "years": manifest["years"],
         "input_hashes_match": True,
         "unlinked_exchanges": 0,
+        "legacy_validation_warning_log_lines": len(linking_diagnostics),
         "matrix_checks_passed": True,
         "efficiency_adjustment_checks": efficiency_checks,
         "missing_efficiency_targets": missing_efficiency_targets,

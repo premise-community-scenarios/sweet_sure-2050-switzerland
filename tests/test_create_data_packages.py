@@ -121,9 +121,15 @@ def test_build_uses_312_and_absolute_paths_and_records_provenance(args, monkeypa
     from dev import stem_wood_coproducts
     from dev import stem_vehicle_energy, stem_electric_boilers, stem_stationary_energy
 
-    monkeypatch.setattr(
-        stem_efficiency, "absolute_stem_efficiencies", lambda *args: nullcontext()
-    )
+    adjusted_scenarios = []
+
+    def track_efficiency_inputs(source_db, audit_path, *, scenario_data, scenario):
+        assert source_db == "ecoinvent-3.12-cutoff"
+        assert Path(scenario_data) == args.datapackage.parent / "scenario_data.csv"
+        adjusted_scenarios.append(scenario)
+        return nullcontext()
+
+    monkeypatch.setattr(stem_efficiency, "absolute_stem_efficiencies", track_efficiency_inputs)
     monkeypatch.setattr(
         premise_compat, "preserve_pathways_mappings", lambda: nullcontext()
     )
@@ -180,6 +186,9 @@ def test_build_uses_312_and_absolute_paths_and_records_provenance(args, monkeypa
     assert Path.cwd() == original_cwd
     assert project_changes == ["ecoinvent-3.12-cutoff"]
     assert len(calls) == 2
+    assert adjusted_scenarios == [
+        call["scenarios"][0]["external scenarios"][0]["scenario"] for call in calls
+    ]
     for call in calls:
         assert call["source_db"] == "ecoinvent-3.12-cutoff"
         assert call["source_version"] == "3.12"

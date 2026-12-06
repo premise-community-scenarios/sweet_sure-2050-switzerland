@@ -62,6 +62,7 @@ def test_workers_isolate_caches_and_retry_only_failed_scenario(tmp_path, monkeyp
             "model": "remind",
             "pathway": "test",
             "resources": {
+                "config": {"path": str(tmp_path / "config.yaml")},
                 "scenario_data": {"path": str(tmp_path / "scenario_data.csv")},
                 "inventories": {"path": str(tmp_path / "inventories.xlsx")},
             },
@@ -120,6 +121,12 @@ def test_workers_isolate_caches_and_retry_only_failed_scenario(tmp_path, monkeyp
                         cwd / f"{stem}{suffix}",
                         {"findings_by_rule": [], "missing_efficiency_targets": []},
                     )
+            if self.script in {
+                "audit_stem_electricity.py",
+                "audit_stem_energy_ratios.py",
+                "audit_stem_chp_package.py",
+            }:
+                Path(argv[argv.index("--output") + 1]).write_text("fixture\n")
 
         def wait(self):
             time.sleep(0.02)

@@ -85,6 +85,119 @@ converted to vehicle counts.
 Rebuild with `python -B dev/stem_construction_metals/build_additions_dashboard.py`
 in the Premise environment.
 
+### Baseline lifecycle scores
+
+Open `results/stem_construction_metals/additions_dashboard/lifecycle_comparison.html`
+to compare SPS1–SPS4. The comparison shows totals relative to SPS4, separate
+annual and cumulative charts, and breakdowns by event type or technology group.
+Each scenario links to a detailed pivot with scheduled totals, weighted per-bundle
+scores and filtered CSV downloads. The dashboard shows the 65 RELICS extraction
+indicators. The full run exports also include the two Edges copper-route indicators.
+Scheduled values below 1 kg in magnitude display as zero after aggregation.
+The same cutoff applies to filtered pivot downloads. The annual source CSVs
+retain full precision.
+
+Run the scorer against the signed lifecycle ledger, verify each export, then
+regenerate the dashboard. Use the Premise environment for scoring and the path
+to a Python environment with `scikit-umfpack` for the sparse solver.
+
+```sh
+for scenario in SPS1_bas0 SPS2_bas0 SPS3_bas0 SPS4_bas0; do
+  python -B -m dev.stem_construction_metals.score_lifecycle \
+    --scenario "$scenario" --linear --solver-python /path/to/umfpack/python \
+    --material-corrections "results/stem_construction_metals/material_corrections/${scenario}_corrections.parquet"
+  python -B -m dev.stem_construction_metals.verify_lifecycle_scores \
+    --scenario "$scenario" \
+    --output "results/stem_construction_metals/maintenance/lifecycle/scores/${scenario}_linear"
+done
+python -B dev/stem_construction_metals/build_additions_dashboard.py
+```
+
+The `results/stem_construction_metals/maintenance/lifecycle/scores/` directory
+contains the four scenario runs, each with the method registry, endpoint
+weights and reconciliation report. The combined annual CSV is next to the
+comparison dashboard. Dated scores interpolate between matching suppliers in
+year-specific Premise databases. The 2050 edition supplies later scores where
+matched. Undated events and suppliers without a matching endpoint use the
+ledger edition. See each scenario's `interpolation_coverage.csv`.
+
+Passenger BEV and gasoline plug-in hybrid construction uses the Porsche
+Taycan non-cell battery hardware from the Glans et al. teardown inventories
+published in CLIC. The calculation preserves the existing NMC622 cell
+suppliers and quantities and uses the existing pack rating of 0.155 nominal
+kWh/kg to scale the teardown recipe. It cancels the original non-cell
+production inputs, including the generic electronics and battery management
+system. Pack assembly electricity, the factory input and market transport
+still follow the original inventories. The same rule applies to explicit
+passenger traction-pack replacements if scheduled. The cut-off retirement
+ledger uses the original vehicle's waste quantities and treatment. The
+manufacturing comparison holds capacity and cell mass fixed. For the large
+BEV, the Taycan recipe represents about 278 kg of non-cell materials at
+97.3 kWh, alongside the original 448 kg of cells. Retirement is still
+scheduled on the original 628 kg basis. The small
+plug-in hybrid packs use a capacity-scaled BEV hardware proxy. The
+`vehicle_pack_hardware_deltas.csv.gz` export records the signed supplier
+changes, and `--legacy-pack-hardware` reproduces the original score basis.
+
+The approved glider, stationary LFP control, hydro winding and condensing
+boiler inventories are applied as signed changes to the lifecycle ledger.
+The [material correction report](../../results/stem_construction_metals/material_corrections/README.md)
+documents their sources, scope and before-and-after scores. Each released run
+records the signed exchanges in `material_correction_deltas.csv.gz` and the
+source ledger checksum in its validation manifest. The dashboard release
+reconciles the recalculated lifecycle scores to the approved correction deltas
+and checks the sensitivity references against the new baseline.
+
+### Component sensitivities
+
+Open `results/stem_construction_metals/additions_dashboard/component_sensitivities.html`
+for construction comparisons against each SPS baseline. The view compares a
+2 MW direct-drive wind turbine, passenger EV battery chemistries, NMC622
+stationary packs, ground and rooftop CdTe PV, two utility PV module mixes,
+and SOEC instead of PEM hardware. The case YAML identifies the affected
+equipment, material indicators and documented battery pack energy densities.
+
+The substitutions use the original installation dates and scheduled bundles.
+Use equal documented gross pack capacity and assume the same usable fraction.
+The passenger EV LFP, NMC811 and NCA cases pair their respective cell
+suppliers with the BYD Tang, Tesla Model Y AWD and Tesla Model S non-cell
+inventories. A separate EQS case replaces only the Taycan hardware while
+keeping the NMC622 cells. The material coverage of pack electronics follows
+the published teardown and generic component suppliers. These are specific
+hardware designs, so their tantalum scores support sensitivity analysis.
+The utility PV mix cases retain total panel area and the source's common
+nameplate power per square metre. CdTe uses the matching complete installation
+inventory and its own panel area. The hardware-only electrolyser case scales
+both stack and balance of plant to equal hydrogen output capacity.
+
+The construction comparison removes transferred retirement burdens from the
+alternate construction activities using the reviewed retirement links. The
+separate CdTe module treatment view uses the existing module retirement and
+early-failure dates, scales discarded mass to the alternate system's embedded
+treatment quantity, and uses the CdTe treatment inventory. This view covers
+module treatment only. The other cases cover construction.
+
+The refined-metal inputs follow the reviewed product boundaries and include
+direct deliveries where a first-build recipe is flattened. RELICS results
+measure in-ground extraction. The two measures appear separately.
+
+Run in the Premise environment, with the same solver environment used above.
+
+```sh
+for scenario in SPS1_bas0 SPS2_bas0 SPS3_bas0 SPS4_bas0; do
+  python -B -m dev.stem_construction_metals.score_component_sensitivities \
+    --scenario "$scenario" --solver-python /path/to/umfpack/python
+  python -B -m dev.stem_construction_metals.score_component_sensitivities \
+    --scenario "$scenario" --solver-python /path/to/umfpack/python --pv-treatment
+done
+python -B dev/stem_construction_metals/build_additions_dashboard.py
+```
+
+The annual CSV in the dashboard folder reports baseline, variant and signed
+change in kilograms. The scenario-level files under
+`results/stem_construction_metals/maintenance/lifecycle/component_sensitivities/`
+contain the signed supplier substitutions and validation checks.
+
 ## Construction mapping
 
 `construction_mapping.yaml` records equipment choices, reference capacities,

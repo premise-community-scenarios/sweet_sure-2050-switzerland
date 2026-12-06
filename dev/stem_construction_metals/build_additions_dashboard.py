@@ -12,6 +12,13 @@ import numpy as np
 from plotly.offline import get_plotlyjs
 from scipy.interpolate import PchipInterpolator
 
+if __package__:
+    from .lifecycle_dashboard_data import DEFAULT_SCORES, navigation, write_dashboards
+    from .sensitivity_dashboard_data import write_sensitivity_dashboard
+else:
+    from lifecycle_dashboard_data import DEFAULT_SCORES, navigation, write_dashboards
+    from sensitivity_dashboard_data import write_sensitivity_dashboard
+
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = HERE.parents[1] / "results/stem_construction_metals/additions_dashboard"
@@ -160,6 +167,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=HERE / "inputs/stem_sps_baselines.csv")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--scores-dir", type=Path, action="append", help="Directory of lifecycle scores, repeat for each scenario")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     annual_csv = args.output_dir / "annual_additions.csv"
@@ -167,8 +175,20 @@ def main():
     template = (HERE / "additions_dashboard.html").read_text(encoding="utf-8")
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     dashboard = args.output_dir / "index.html"
-    dashboard.write_text(template.replace("__DASHBOARD_DATA__", data).replace("__PLOTLY__", get_plotlyjs()),
-                         encoding="utf-8")
+    plotly = get_plotlyjs()
+    baseline_scores = DEFAULT_SCORES.with_name(DEFAULT_SCORES.name.removesuffix("_linear"))
+    linear = [DEFAULT_SCORES.with_name(f"{scenario}_linear") for scenario in SCENARIOS]
+    scores = args.scores_dir or [path for path in linear if (path / "independent_checks.json").is_file()]
+    if not scores and (baseline_scores / "validation.json").is_file():
+        scores = [baseline_scores]
+    nav = ""
+    if scores:
+        styles = template.partition("<style>")[2].partition("</style>")[0]
+        sensitivities = write_sensitivity_dashboard(args.output_dir, SCENARIOS, styles, plotly)
+        comparing = write_dashboards(scores, args.output_dir, FAMILIES, styles, plotly, sensitivities)
+        nav = navigation("capacity", comparing, sensitivities)
+    dashboard.write_text(template.replace("__DASHBOARD_DATA__", data).replace("__PLOTLY__", plotly)
+                         .replace("__DASHBOARD_NAV__", nav), encoding="utf-8")
     series = sum(len(family["entries"]) for family in payload["families"])
     print(f"Wrote {dashboard} and {annual_csv} ({series} series across {len(SCENARIOS)} baselines)")
 

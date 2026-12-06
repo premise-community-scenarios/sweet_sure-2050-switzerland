@@ -57,10 +57,6 @@ with sync_playwright() as p:
     years = page.locator("#trend .js-plotly-plot").evaluate("el => el.data[0].x")
     assert years == [2020, 2025, 2030, 2035, 2040, 2045, 2050]
     page.screenshot(path=str(OUT / "desktop.png"), full_page=True)
-    page.get_by_role("button", name="All 4", exact=True).click()
-    wait_traces(page, 4)
-    page.get_by_role("button", name="Baselines", exact=True).click()
-    wait_traces(page, 4)
     dropdown(page, "method-family", "RELICS")
     page.wait_for_function(
         "document.querySelector('#chart-title').textContent === 'Aluminium'"

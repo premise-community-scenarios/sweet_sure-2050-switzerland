@@ -4,10 +4,14 @@ An entirely local Dash app for validated Pathways indicator results.
 Every chart uses years on the X axis. The app reads the existing results and
 does not recalculate inventories or indicators.
 
-The default batch is `results/sps_battery_corrected/refined_metals`: four SPS base scenarios,
-seven years (2020–2050), 16 EF 3.1 headline categories, all 65 RELICS indicators,
-60 refined-element inputs and five separate alloy-mass indicators (146 total).
-To regenerate it, follow [the indicator workflow](../dev/INDICATORS.md).
+The default view is `results/stem_2026_11_24/dashboard_refined_metals`: the 60
+refined-element input indicators and five alloy-mass indicators, across the
+four SPS base scenarios and seven years (2020–2050). It excludes
+EF 3.1 and RELICS indicators. This is a filtered view of the full validated
+release at `results/stem_2026_11_24/refined_metals_oilroute_v6`, which reconciles
+all 40,880 scenario-year-indicator totals and independent scores; see
+[`results/stem_2026_11_24/VALIDATION.md`](../results/stem_2026_11_24/VALIDATION.md)
+and the [release validation summary](../results/stem_2026_11_24/release_verification_oilroute_v6/validation.json).
 
 From the repository root:
 
@@ -20,11 +24,14 @@ python3 -m venv .venv-dashboard
 Open **http://127.0.0.1:8050**. Override the port with `--port 8051` or select
 another completed batch with `--results /path/to/indicator-batch`.
 
-The app starts with the four baseline scenarios and EF 3.1 climate change. Select
-a method family and indicator, four sectors, three contribution locations or
-101 final-energy uses. RELICS is displayed in tonnes while retaining kilograms
-in the downloadable native values. Clear the final-energy dropdown to include
-all uses. An empty scenario, sector or location selection shows an empty chart.
+The app contains only the four baseline scenarios and starts with a
+refined-metal indicator. Shock and sensitivity scenarios are excluded from the
+scenario selector and charts. Select one of the two material families, an
+indicator, four sectors, three contribution locations or
+101 final-energy uses. Refined elements are displayed in tonnes while retaining
+kilograms in downloadable native values. Clear the final-energy dropdown to
+include all uses. An empty scenario, sector or location selection shows an empty
+chart.
 
 The **Refined-metal inputs** family reports tonnes of contained element in
 explicitly selected refined products; **Alloy inputs** reports tonnes of whole
@@ -35,20 +42,15 @@ the product list, factors, sources and coverage gaps. These quantities can overl
 across indicators and must not be summed. Their location filter identifies the
 consuming activity at the counted delivery, not the mining or refining origin.
 
-The [current equipment and metal audit](../results/sps_battery_corrected/metal_audit/audit_report.html)
-checks sampled consumers, all system totals, exported equipment coefficients and
-the changes from the previous batch. Updated vehicle inventories now set the
-purchased-energy denominator and lifetime equipment allocation, including truck
-operating electricity. Dedicated boilers and partial aggregate electricity
-component mixes are included.
+The [November 2026 release validation](../results/stem_2026_11_24/release_verification_oilroute_v6/validation.json)
+compares the current release with prior baseline totals and checks the
+scenario-year results. Refined-metal coverage and calculation details are in the
+selected batch's `method_registry.json` and `provenance.json`.
 
-This batch uses premise `b4ea884e`: corrected truck battery resizing through
-cached inventories, fixed-range electric bus sizing, NMC532 energy-density
-mapping, chargers without stationary battery storage, and the restored rail
-hydrogen-tank supplier. A separate check compares exported capacity per MJ with
-vehicle capacity, replacements, lifetime and electricity use. Physical battery
-mass follows the upstream capacity markets. The previous `results/sps_updated/`
-batch is retained for comparison.
+The selected batch is built from the 24 November 2026 STEM delivery using
+Premise's upstream `master` branch and ecoinvent 3.12 cutoff. The full release
+validation and build provenance record the resolved revisions, input hashes and
+coverage details. Earlier batches remain available for comparison.
 
 The boundary includes energy-specific equipment and its upstream manufacture.
 Vehicle bodies, chassis, roads and general buildings are excluded. Quantities
@@ -73,10 +75,12 @@ not inferred. The previous `results/sps_base/` batch is retained for comparison.
 
 Data come from the selected batch's `df_final.parquet` and `method_registry.json`.
 The app checks their SHA256 hashes, units, independent-check count and complete
-scenario/year/indicator/energy-use/location grid. Inactive uses and zero-valued
-indicators are explicit zeros. Negative contributions retain their signs.
-Older six-indicator batches with a validated `toby_export/` remain supported.
-Data stay on the local computer. Styles and JavaScript are served locally.
+scenario/year/indicator/energy-use/location grid. The filtered view keeps the
+original validated score rows and metadata for the two material families.
+Inactive uses and zero-valued indicators are explicit zeros. Negative
+contributions retain their signs. Older six-indicator batches with a validated
+`toby_export/` remain supported. Data stay on the local computer. Styles and
+JavaScript are served locally.
 
 Numerical and browser checks:
 
@@ -88,9 +92,9 @@ PLAYWRIGHT_BROWSERS_PATH=.venv-dashboard/browsers .venv-dashboard/bin/python -m 
 .venv-dashboard/bin/python dashboard/browser_smoke.py
 ```
 
-The numerical checks compare all 4,088 plotted annual totals with the validated
-indicator totals. Browser screenshots and the interaction report are saved under
-`results/sps_battery_corrected/refined_metals/dashboard_preview/`. The browser script accepts
+The numerical checks compare plotted annual totals with the validated indicator
+totals. Browser screenshots and the interaction report are saved in a preview
+directory under the selected results batch. The browser script accepts
 `--results` for the artifact directory and `--url` for another running app.
 
 Built with [Dash callbacks](https://dash.plotly.com/basic-callbacks),

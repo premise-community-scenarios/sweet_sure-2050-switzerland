@@ -117,7 +117,7 @@ def test_independent_matrix_math_against_known_answer(tmp_path):
             ]
         )
     )
-    m = MatrixAudit(package, 2050, cf, ["Land", "Climate"])
+    m = MatrixAudit(package, 2050, cf, ["Land", "Climate"], solver="superlu")
     supply, score, residual = m.solve(np.array([[3.0, 0.0], [0.0, 0.0]]))
     np.testing.assert_allclose(supply, [[3.0, 0.0], [6.0, 0.0]])
     np.testing.assert_allclose(score, [[19.5, 0.0], [30.0, 0.0]])

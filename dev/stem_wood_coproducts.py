@@ -91,7 +91,9 @@ def source_components(payload, frame):
     from openpyxl import load_workbook
     from io import BytesIO
 
-    workbook = load_workbook(BytesIO(payload), read_only=True, data_only=False)
+    workbook = load_workbook(
+        BytesIO(payload), read_only=True, data_only=False, keep_links=False
+    )
     (sheet_name,) = [name for name in workbook.sheetnames if name.startswith("SPS")]
     sheet = workbook[sheet_name]
     # Read rows once; repeated read-only random access is expensive.
@@ -335,7 +337,8 @@ def wood_coproduct_inventories(scenario_data, scenario, audit_path):
             candidates = [
                 d
                 for d in database
-                if d["name"] == name and d["reference product"] == product
+                if d["name"].casefold() == name.casefold()
+                and d["reference product"].casefold() == product.casefold()
             ]
             for location in ("CH", region, "RER"):
                 matches = [d for d in candidates if d["location"] == location]

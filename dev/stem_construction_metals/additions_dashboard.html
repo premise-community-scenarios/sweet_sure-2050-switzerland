@@ -29,6 +29,9 @@
   a { color: var(--accent); }
   .download { color: white; border: 1px solid #86beb0; padding: .6rem .9rem; border-radius: .4rem; text-decoration: none; }
   .download:hover { background: #245e54; }
+  .views { display: flex; gap: 1.3rem; padding: 0 0 .85rem; flex-wrap: wrap; }
+  .views a { color: #cdece5; text-decoration: none; padding: .3rem 0; border-bottom: 2px solid transparent; }
+  .views a:hover, .views a[aria-current="page"] { color: white; border-bottom-color: #4ed2b2; }
   main { padding-block: 1.6rem 2.5rem; }
   .filters { display: grid; grid-template-columns: minmax(9rem,1fr) minmax(0,2fr) repeat(2,minmax(10rem,1fr)); gap: 1rem; margin-bottom: 1rem; }
   label { display: grid; gap: .35rem; min-width: 0; font-weight: 600; font-size: .9rem; }
@@ -71,6 +74,7 @@
     </div>
     <a class="download" href="annual_additions.csv" download>Download annual data</a>
   </div>
+  <div class="wrap">__DASHBOARD_NAV__</div>
 </header>
 <main class="wrap">
   <div class="filters">

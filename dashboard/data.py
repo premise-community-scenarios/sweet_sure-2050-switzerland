@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RESULTS = ROOT / "results/sps_battery_corrected/refined_metals"
+DEFAULT_RESULTS = ROOT / "results/stem_2026_11_24/dashboard_refined_metals"
 INDICATORS = {
     "climate change": ("Climate change", "kg CO2-eq.", 1e9, "Mt CO₂-eq."),
     "land occupation": ("Land occupation", "square meter-year", 1e6, "km²·year"),
@@ -28,8 +28,11 @@ LOCATIONS = ["CH", "EU wo CH", "RoW"]
 
 
 def digest(path):
+    checksum = hashlib.sha256()
     with Path(path).open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(chunk)
+    return checksum.hexdigest()
 
 
 def scenario_label(value):
@@ -168,6 +171,17 @@ class ResultStore:
             raise ValueError("Duplicated coordinates or inconsistent sector mapping")
         for column in frame.select_dtypes("object"):
             frame[column] = frame[column].astype("category")
+        baseline_scenarios = sorted(
+            scenario
+            for scenario in frame.scenario.unique()
+            if str(scenario).endswith("_bas0")
+        )
+        if baseline_scenarios:
+            frame = frame.loc[frame.scenario.isin(baseline_scenarios)].copy()
+        elif frame.scenario.nunique() > 4:
+            raise ValueError("Could not identify the four SPS base scenarios")
+        for column in frame.select_dtypes("category"):
+            frame[column] = frame[column].cat.remove_unused_categories()
         return cls(frame, directory, indicators, method_metadata, coverage_metadata)
 
     @property

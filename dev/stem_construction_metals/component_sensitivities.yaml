@@ -1,0 +1,96 @@
+cases:
+  - id: wind_direct_drive
+    label: Wind · 2 MW direct drive
+    equipment: wind
+    method: construction_activity
+    alternate:
+      wind: ['wind turbine construction, 2MW, onshore, direct drive', GLO, 'wind turbine, 2MW, onshore']
+    focus: [Neodymium, Dysprosium, Copper]
+    description: Replace the standard 2 MW turbine with the direct-drive model. Keep its dedicated grid connection.
+  - id: ev_lfp
+    label: Passenger EV · LFP pack
+    equipment: 'passenger car, battery electric, .*'
+    method: battery
+    original: NMC622
+    alternate: LFP
+    focus: [Lithium, Nickel, Cobalt, Manganese, Graphite, Tantalum]
+    description: Use LFP cells and BYD Tang non-cell hardware at equal nominal capacity.
+  - id: ev_nmc811
+    label: Passenger EV · NMC811 pack
+    equipment: 'passenger car, battery electric, .*'
+    method: battery
+    original: NMC622
+    alternate: NMC811
+    focus: [Lithium, Nickel, Cobalt, Manganese, Graphite, Tantalum]
+    description: Use NMC811 cells and Tesla Model Y AWD non-cell hardware at equal nominal capacity.
+  - id: ev_nca
+    label: Passenger EV · NCA pack
+    equipment: 'passenger car, battery electric, .*'
+    method: battery
+    original: NMC622
+    alternate: NCA
+    focus: [Lithium, Nickel, Cobalt, Manganese, Graphite, Tantalum]
+    description: Use NCA cells and Tesla Model S non-cell hardware at equal nominal capacity.
+  - id: ev_eqs_hardware
+    label: Passenger EV · Mercedes EQS hardware
+    equipment: 'passenger car, battery electric, .*'
+    method: battery
+    original: NMC622
+    alternate: NMC622
+    hardware: eqs
+    focus: [Aluminium, Copper, Tantalum]
+    description: Replace Taycan non-cell hardware with Mercedes EQS hardware at equal nominal capacity while retaining NMC622 cells.
+  - id: storage_nmc622
+    label: Stationary storage · NMC622 pack
+    equipment: 'battery_.*_lfp'
+    method: battery
+    original: LFP
+    alternate: NMC622
+    focus: [Lithium, Nickel, Cobalt, Manganese, Graphite]
+    description: Keep the installed power and storage duration in the approved pack-only designs and change the pack chemistry.
+  - id: pv_utility_cdte
+    label: Utility PV · CdTe
+    equipment: pv_utility
+    method: construction_activity
+    alternate:
+      pv_utility: ['photovoltaic installation construction, 10 mw, ground-mounted, cadmium telluride, panel, on open ground', GLO, 'photovoltaic installation, 10 mw, ground-mounted, cadmium telluride, panel, on open ground']
+    module_waste: used cadmium telluride photovoltaic module
+    focus: [Tellurium, Silicon, Aluminium, Copper, Cadmium]
+    description: Substitute the matched 10 MW CdTe installation. Its panel area, rack and electrical installation follow the CdTe inventory.
+  - id: pv_rooftop_cdte
+    label: Residential PV · CdTe
+    equipment: pv_domestic
+    method: construction_activity
+    alternate:
+      pv_domestic: ['photovoltaic installation construction, 10 kwp, slanted-roof, cadmium telluride, panel, mounted, on roof', CH, 'photovoltaic installation, 10 kwp, slanted-roof, cadmium telluride, panel, mounted, on roof']
+    module_waste: used cadmium telluride photovoltaic module
+    focus: [Tellurium, Silicon, Aluminium, Copper, Cadmium]
+    description: Substitute the matched Swiss 10 kWp CdTe installation. Its panel area and balance of system follow the CdTe inventory.
+  - id: hydrogen_soec
+    label: Hydrogen equipment · PEM to SOEC
+    equipment: pem_initial
+    method: equipment
+    alternate: soec_initial
+    focus: [Iridium, Platinum, Nickel, Yttrium, Zirconium, Cerium]
+    description: Replace first-fit PEM equipment with the approved SOEC stack and balance of plant at equal MW of hydrogen output.
+  - id: pv_all_monofacial
+    label: Utility PV · all monofacial
+    equipment: pv_utility
+    method: panel_mix
+    alternate: monofacial
+    focus: [Silver, Silicon, Copper, Aluminium]
+    description: Allocate the module area to the existing monofacial market at the same nameplate power per square metre. Keep the rack and wiring.
+  - id: pv_all_bifacial_topcon
+    label: Utility PV · all bifacial TOPCon
+    equipment: pv_utility
+    method: panel_mix
+    alternate: bifacial, topcon
+    focus: [Silver, Silicon, Copper, Aluminium]
+    description: Allocate the module area to the existing bifacial TOPCon market at the same nameplate power per square metre. Keep the rack and wiring.
+
+battery_packs:
+  # Gross kWh per kg reported in the ecoinvent 3.12 pack production inventories.
+  LFP: 0.11576354679802955  # 23.5 kWh / 203 kg
+  NMC622: 0.155
+  NMC811: 0.149
+  NCA: 0.15902097902097902  # 22.74 kWh / 143 kg

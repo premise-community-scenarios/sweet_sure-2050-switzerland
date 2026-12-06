@@ -27,16 +27,10 @@ def test_scenario_data_file():
     assert not data[keys].isna().any().any()
     assert not data.duplicated(keys).any()
     years = [c for c in data if c.isdigit()]
-    assert years and all(2005 <= int(y) <= 2100 for y in years)
+    assert years == ["2020", "2022", "2025", "2030", "2035", "2040", "2050"]
     assert np.isfinite(data[years].to_numpy(float)).all()
     assert set(data.scenario) == set(descriptor["scenarios"])
-    assert set(data.model) == {"STEM"} and set(data.region) == {"CH", "SPS1"}
-    # The existing pellet coproduct series use the documented SPS1 source region.
-    assert (
-        data.loc[data.region.eq("SPS1"), "variables"]
-        .str.contains("wood to pellet production")
-        .all()
-    )
+    assert set(data.model) == {"STEM"} and set(data.region) == {"CH"}
     config = yaml.safe_load(Path("configuration_file/config.yaml").read_text())
     required = set(variables(config))
     boilers = yaml.safe_load(

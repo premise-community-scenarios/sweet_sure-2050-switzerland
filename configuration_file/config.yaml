@@ -187,7 +187,7 @@ production pathways:
       reference product: electricity, high voltage
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Gas|CHP Gas (for District Heating)
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Gas (for District Heating)
         absolute: True
 
   gas (fuel cell DH):
@@ -198,7 +198,7 @@ production pathways:
       reference product: electricity, high voltage
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Gas|CHP Fuel Cell Gas (for District Heating)
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Fuel Cell Gas (for District Heating)
         absolute: True
 
   gas (CHP industry):
@@ -610,6 +610,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Battery storage large size centralised
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (medium):
     production volume:
@@ -621,6 +626,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Battery storage medium size centralised
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (industry):
     production volume:
@@ -632,6 +642,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in industry
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (services):
     production volume:
@@ -643,6 +658,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in Services sector
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (single family):
     production volume:
@@ -653,6 +673,11 @@ production pathways:
       exists in original database: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in residential single family houses
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (multi family):
     production volume:
@@ -663,6 +688,11 @@ production pathways:
       exists in original database: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in residential multi-family houses
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   CAES:
     production volume:
@@ -1078,11 +1108,25 @@ production pathways:
 
   DH_CHP_gas:
     production volume:
-      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas
+      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas|CHP Gas (for District Heating)
     ecoinvent alias:
       name: heat and power co-generation, natural gas, 160kW electrical, Jakobsberg
       reference product: heat, central or small-scale, natural gas, Jakobsberg
       exists in original database: True
+    efficiency:
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Gas (for District Heating)
+        absolute: True
+
+  DH_CHP_gas_fuel_cell:
+    production volume:
+      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas|CHP Fuel Cell Gas (for District Heating)
+    ecoinvent alias:
+      name: heat and power co-generation, natural gas, 160kW electrical, Jakobsberg
+      reference product: heat, central or small-scale, natural gas, Jakobsberg
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Fuel Cell Gas (for District Heating)
+        absolute: True
 
   DH_CHP_renew_waste:
     production volume:
@@ -2077,18 +2121,17 @@ markets:
     replaces:
       - name: market for natural gas, high pressure
         product: natural gas, high pressure
-        location: CH
 
       - name: market for natural gas, high pressure, vehicle grade
         product: natural gas, high pressure, vehicle grade
-        location: CH
 
       - name: market for natural gas, low pressure
         product: natural gas, low pressure
-        location: CH
 
     replaces in:
       - location: CH
+        excludes:
+          name: natural gas, high pressure, import from DE
 
     is fuel:
       natural gas (import):
@@ -2689,6 +2732,7 @@ markets:
     includes:
       - DH_CHP_oil
       - DH_CHP_gas
+      - DH_CHP_gas_fuel_cell
       - DH_CHP_renew_waste
       - DH_CHP_renew_waste_CCS
       - DH_CHP_fossil_waste

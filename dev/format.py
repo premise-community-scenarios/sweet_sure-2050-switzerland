@@ -185,12 +185,14 @@ def format_exports(folder=None, archive=None):
         payload = (
             source.getvalue() if isinstance(source, BytesIO) else source.read_bytes()
         )
-        frame = add_derived_series(frame, source_components(payload, frame))
-        frames.append(
-            stem_fuel_cells.add_derived_series(
+        try:
+            frame = add_derived_series(frame, source_components(payload, frame))
+            frame = stem_fuel_cells.add_derived_series(
                 frame, stem_fuel_cells.source_components(payload, frame)
             )
-        )
+            frames.append(stem_fuel_cells.add_district_gas_chp_efficiencies(frame))
+        except ValueError as error:
+            raise ValueError(f"{filename}: {error}") from error
     if not frames:
         raise ValueError("No STEM workbooks found")
     result = pd.concat(frames, ignore_index=True)

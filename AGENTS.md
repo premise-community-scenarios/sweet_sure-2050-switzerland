@@ -2,9 +2,13 @@
 
 ## November 2026 STEM goal
 
-**Status — drafted, inactive.** Begin the workflow when the user asks to run it.
+**Status — complete.** The user authorized the run on 24 November 2026. The
+validated release is under `results/stem_2026_11_24/`; see
+`results/stem_2026_11_24/VALIDATION.md` and
+`results/stem_2026_11_24/release_verification_oilroute_v6/validation.json`.
 Integrate the STEM delivery dated 24 November 2026, regenerate
-`scenario_data/scenario_data.csv`, rebuild all 40 premise/Pathways datapackages,
+`scenario_data/scenario_data.csv`, use Premise's upstream default branch
+(`master`) with ecoinvent 3.12 cutoff to rebuild all 40 datapackages for Pathways,
 and deliver a validated environmental indicator release.
 
 ### Start on a fresh machine
@@ -38,8 +42,9 @@ and deliver a validated environmental indicator release.
   commits.
 - Use separate premise and Pathways environments as described in
   [Data package builds](dev/DATA_PACKAGE_BUILD.md) and
-  [Indicator generation](dev/INDICATORS.md) on `ei311`. Start with premise
-  `b4ea884ef09505cd06ab5bb7e4cf5b35161d725d` in a sibling checkout or worktree.
+  [Indicator generation](dev/INDICATORS.md) on `ei311`. Use Premise's upstream
+  default branch in an isolated checkout or worktree and pin its resolved commit
+  for the duration of the run.
   Pathways must contain the numeric matrix reader fix `a491976`. The previous
   indicator run recorded Pathways 1.0.0 and Edges 1.2.5. Record exact revisions,
   package versions and input hashes for the new run. Confirm the NOx reference,
@@ -128,3 +133,54 @@ validated ZIP. All 280 scenario-year combinations pass the applicable input
 and inventory checks. All 146 indicators are complete and finite for every
 combination, all totals reconcile and pass independent checks, and every
 material anomaly has a recorded resolution or evidence-based explanation.
+
+## REMIND power-plant infrastructure goal (draft; inactive)
+
+**Status — draft for iteration. Do not start implementation until the user
+activates this goal.** Analyze Premise's REMIND scenario data and electricity
+transformation, identify the REMIND installed-capacity, annual-generation and
+plant-lifetime variables for electricity technologies, map them in
+`premise/iam_variables_mapping/electricity.yaml`, and update
+`premise/electricity/electricity.py` to scale power-plant infrastructure per
+kWh from those scenario values.
+
+### Scope and approach
+
+- Work in the Premise repository on its `master` branch. First inventory the
+  REMIND variable names, units, regions, years, meanings and coverage by
+  technology. Trace each variable from IAM input through data collection to the
+  electricity transformation; distinguish installed stock from capacity
+  additions and generation from production-volume market shares.
+- Inspect the infrastructure exchanges in the ecoinvent electricity datasets
+  Premise transforms. Establish whether each exchange represents one plant,
+  a capacity unit or an already-annualized kWh. Record each dataset's reference
+  plant capacity and its infrastructure exchange basis before defining scaling.
+- Assume the infrastructure dataset service life equals the REMIND lifetime.
+  For each supported technology, calculate load factor as annual generation
+  divided by installed capacity and 8,760 hours, with explicit unit conversion.
+  Scale infrastructure exchanges to the scenario's lifetime electricity
+  output per unit of plant capacity; do not change operational fuel or
+  electricity exchanges through this infrastructure calculation.
+- Store the calculated load factor and lifetime in metadata on each transformed
+  electricity dataset, with units and source REMIND variables. Preserve the
+  original dataset metadata and make the calculation reproducible from the
+  recorded values.
+- Define and document behavior for zero capacity, zero generation, missing or
+  nonpositive lifetime, unsupported technologies, regional fallbacks and
+  capacity additions. Do not silently derive infrastructure amounts from
+  incomplete inputs.
+- Add focused tests for variable mapping, unit conversions, load-factor
+  calculations, infrastructure scaling and metadata. Check that existing
+  operational efficiency and production-volume transformations retain their
+  behavior, and validate representative technologies against hand calculations.
+
+### Completion criteria
+
+Every supported REMIND electricity technology has a verified mapping for
+capacity, generation and lifetime, or a recorded reason it is unsupported.
+For each transformed dataset, infrastructure exchanges reconcile to the
+documented reference capacity and lifetime-output calculation, and metadata
+records the calculated load factor and lifetime with units and provenance.
+Tests cover ordinary values and defined edge cases, and representative results
+are independently recalculated. The goal remains inactive until explicitly
+activated by the user.

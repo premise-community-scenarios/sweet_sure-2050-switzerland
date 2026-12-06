@@ -240,8 +240,7 @@ def create_app(results_dir=DEFAULT_RESULTS):
         update_title=None,
     )
     scenarios = store.scenarios
-    baselines = [s for s in scenarios if s.endswith("_bas0")]
-    defaults = baselines or scenarios[:4]
+    defaults = scenarios
     options = [{"label": scenario_label(s), "value": s} for s in scenarios]
     summary = json.loads((store.directory / "completion_summary.json").read_text())
     date = datetime.fromisoformat(summary["finished_at"]).strftime("%d %b %Y")
@@ -339,25 +338,7 @@ def create_app(results_dir=DEFAULT_RESULTS):
                                         clearable=False,
                                     ),
                                     html.Div(
-                                        [
-                                            label("Scenarios", "scenarios"),
-                                            html.Div(
-                                                [
-                                                    html.Button(
-                                                        "Baselines",
-                                                        id="baselines",
-                                                        className="text-button",
-                                                    ),
-                                                    html.Button(
-                                                        f"All {len(scenarios)}",
-                                                        id="all-scenarios",
-                                                        className="text-button",
-                                                    ),
-                                                ],
-                                                className="quick-select",
-                                            ),
-                                        ],
-                                        className="field-row",
+                                        label("Scenarios", "scenarios"),
                                     ),
                                     dcc.Dropdown(
                                         id="scenarios",
@@ -755,8 +736,6 @@ def create_app(results_dir=DEFAULT_RESULTS):
         Output("view", "value"),
         Output("scale", "value"),
         Output("breakdown", "value"),
-        Input("baselines", "n_clicks"),
-        Input("all-scenarios", "n_clicks"),
         Input("reset", "n_clicks"),
         State("method-family", "value"),
         State("sectors", "value"),
@@ -768,8 +747,6 @@ def create_app(results_dir=DEFAULT_RESULTS):
         prevent_initial_call=True,
     )
     def presets(
-        _baseline,
-        _all,
         _reset,
         family,
         sectors,
@@ -791,7 +768,7 @@ def create_app(results_dir=DEFAULT_RESULTS):
                 "sector",
             )
         return (
-            (scenarios if ctx.triggered_id == "all-scenarios" else defaults),
+            defaults,
             family,
             sectors,
             locations,
