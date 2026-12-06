@@ -1,0 +1,150 @@
+# Transfer only reviewed quantities already purchased in a linked inventory.
+# A per-bundle first_fit amount or a share of the original purchase defines the split.
+construction:
+  - id: pv_inverter
+    equipment: 'pv_(utility|commercial|domestic)'
+    paths:
+      - path: ['inverter production, 100 kw, average']
+        equipment: 'pv_(utility|commercial)'
+      - path: ['inverter production, 10 kw, average']
+        equipment: pv_domestic
+    share: 0.5
+    retirement_within_component: true
+    expected_cancellations: true
+    service_age: '15'
+    evidence: IEA PVPS (2026) first and second inverter sets.
+  - id: solar_heat_pump
+    equipment: 'solar_(space|water|large)'
+    paths:
+      - path: ['pump production, 40W']
+    share: 0.6
+    retirement_within_component: true
+    expected_cancellations: true
+    service_age: '10, 20 (one and half source-equivalent sets)'
+    evidence: Jungbluth (2007) 25-year system and the source's 10-year pump life. Reserve one set out of 2.5 for construction.
+  - id: solar_heat_fluid_system
+    equipment: 'solar_(space|water|large)'
+    paths:
+      - path: ['market for propylene glycol, liquid']
+    share: 0.6
+    service_age: '10, 20 (one and half source-equivalent charges)'
+    evidence: Jungbluth (2007) 25 years and 10-year fluid life applied to the separately reported system-level input. Check physical overlap with the collector charge before adopting discrete fills.
+  - id: solar_heat_fluid_collector
+    equipment: 'solar_(space|water|large)'
+    paths:
+      - path: ['market for flat plate solar collector, Cu absorber', 'flat plate solar collector production, Cu absorber', 'market for propylene glycol, liquid']
+    share: 0.6
+    service_age: '10, 20 (one and half source-equivalent charges)'
+    evidence: Apply the same source-equivalent split to the collector-level input, retaining both levels from the reference inventory.
+  - id: chp_overhaul
+    equipment: 'gas_chp(_small)?'
+    paths:
+      - path: ['market for gas motor, 206kW']
+      - path: ['market for generator, 200kW electrical']
+      - path: ['market for heat pump, heat and power co-generation unit, 160kW electrical']
+    share: 0.2
+    service_age: '20 (prorated purchase)'
+    evidence: Heck (2007) uses 100,000 operating hours for the plant and 80,000 for this equipment. The service allocation is 0.25 on top of one first set.
+  - id: chp_catalyst
+    equipment: gas_chp_small
+    paths:
+      - path: ['market for catalytic converter, three-way, 19.1l']
+        first_fit: 1
+        lifetime_expected: 5
+    service_age: '5, 10, 15, 20'
+    evidence: Heck (2007) five lifetime converters including one first fit.
+  - id: caes_turbine
+    equipment: caes
+    paths:
+      - path: ['market for gas turbine, 80MW, for compressed air energy storage']
+        first_fit: 1
+        lifetime_expected: 3.3333333333333335
+    retirement_parent_path: ['gas turbine construction, 80MW electrical, for compressed air energy storage']
+    expected_cancellations: true
+    service_age: '30, 60, 90 (last purchase prorated)'
+    evidence: Ecoinvent CAES source uses 100/30 turbine equivalents, leaving 2.333 equivalents after the first set. Existing timed disposal describes the preceding sets.
+  - id: geothermal_pump
+    equipment: geothermal
+    paths:
+      - path: ['market for steel, low-alloyed']
+        first_fit: 37188.666666666664
+        lifetime_expected: 223132
+    service_age: '5, 10, 15, 20, 25'
+    evidence: TA-SWISS uses a six-set pump and tubing material proxy. Keep one set of the linked steel.
+  - id: geothermal_well
+    equipment: geothermal
+    paths:
+      - path: ['deep well drilling, for deep geothermal power']
+        first_fit: 17000
+        lifetime_expected: 32000
+    service_age: '20'
+    evidence: Keep the first 15,000 m well triplet and the 2,000 m exploration hole. Transfer the next 15,000 m triplet. The linked stimulation volumes still need a phase split.
+  - id: hydro_machinery_steel
+    equipment: 'reservoir|river'
+    paths:
+      - equipment: reservoir
+        path: ['market for steel, chromium steel 18/8, hot rolled']
+        share: 0.4666666666666667
+      - equipment: river
+        path: ['market for steel, chromium steel 18/8, hot rolled']
+        share: 0.5
+    service_age: 'Reservoir 80, river 40'
+    evidence: Bauer and Bolliger (2007), Tables 2.3 and 3.6. Separate the lifetime machinery chromium steel using 80/150 and 40/80 as initial shares.
+  - id: lorry_starter
+    equipment: 'lorry production, (diesel|compressed gas), .*'
+    paths:
+      - path: ['lead acid battery, for lorry']
+        first_fit: 16
+    service_age: '5 and 10 for light lorries, 5 for heavy (source lifetime quantity prorated)'
+    evidence: CLIC lifetime battery purchase, 16 kg first pack and separate starter battery basis in the end-of-life review.
+  - id: bus_fuel_cell_stack
+    equipment: 'passenger bus, fuel cell electric, .*'
+    paths:
+      - path: ['fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)', 'fuel cell stack production, 1 kWe, proton exchange membrane (PEM)']
+        per_parent_first_fit: 1
+        per_parent_lifetime_expected: 5.2631578947368425
+    service_age: '3, 6, 8, 11 (additional 0.263 equivalent unassigned)'
+    evidence: CLIC 20,000/3,800 stack equivalents per kWe. Keep one stack, all auxiliaries and the vehicle shell in construction.
+
+operation:
+  - equipment: pem_initial
+    operation: ['hydrogen production, gaseous, 30 bar, from PEM electrolysis, from grid electricity', CH, 'hydrogen, gaseous, 30 bar']
+    output_unit: kilogram
+    source_output_per_bundle: 2963200
+    providers:
+      - [stack, 'electrolyzer production, 1MWe, PEM, stack', RER, 'electrolyzer, 1MWe, PEM, Stack', 4]
+      - [balance, 'electrolyzer production, 1MWe, PEM, balance of plant', RER, 'electrolyzer, 1MWe, PEM, Balance of Plant', 1]
+  - equipment: soec_initial
+    operation: ['hydrogen production, gaseous, 1 bar, from SOEC electrolysis, from grid electricity', CH, 'hydrogen, gaseous, 1 bar']
+    output_unit: kilogram
+    source_output_per_bundle: 3776000
+    providers:
+      - [stack, 'electrolyzer production, 1MWe, SOEC, stack', RER, 'electrolyzer, 1MWe, SOEC, Stack', 8]
+      - [balance, 'electrolyzer production, 1MWe, SOEC, balance of plant', RER, 'electrolyzer, 1MWe, SOEC, Balance of Plant', 1]
+  - equipment: hydrogen_fuel_cell_services
+    operation: ['electricity, residential, by conversion of hydrogen using fuel cell, PEM, allocated by exergy, distributed by pipeline, produced by electrolysis, PEM using electricity from grid', CH, 'electricity, from residential heating system']
+    output_unit: kilowatt hour
+    providers:
+      - [system, 'fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell system, 1 kWe, proton exchange membrane (PEM)']
+  - equipment: 'passenger bus, fuel cell electric, 13m single deck urban bus'
+    operation: ['hydrogen, used in single deck coach or urban bus', CH, heat]
+    output_unit: megajoule
+    providers:
+      - [system, 'fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell system, 1 kWe, proton exchange membrane (PEM)']
+  - equipment: 'passenger bus, fuel cell electric, 13m single deck coach bus'
+    operation: ['hydrogen, used in dedicated coach', CH, heat]
+    output_unit: megajoule
+    providers:
+      - [system, 'fuel cell system assembly, 1 kWe, proton exchange membrane (PEM)', GLO, 'fuel cell system, 1 kWe, proton exchange membrane (PEM)']
+  - equipment: wood_chp_small
+    operation: ['wood pellets, burned in stirling heat and power co-generation unit, 3kW electrical, future', CH, 'electricity, low voltage']
+    output_unit: kilowatt hour
+    providers:
+      - [system, 'stirling heat and power co-generation unit construction, 3kW electrical, wood pellet, future', CH, 'stirling heat and power co-generation unit, 3kW electrical, wood pellet, future']
+      - [maintenance, 'maintenance, stirling heat and power co-generation unit, 3kW electrical, wood pellet, future', CH, 'maintenance, stirling heat and power co-generation unit, 3kW electrical, wood pellet, future']
+  - equipment: wood_chp_small
+    operation: ['wood pellets, burned in stirling heat and power co-generation unit, 3kW electrical, future', CH, 'heat, future']
+    output_unit: megajoule
+    providers:
+      - [system, 'stirling heat and power co-generation unit construction, 3kW electrical, wood pellet, future', CH, 'stirling heat and power co-generation unit, 3kW electrical, wood pellet, future']
+      - [maintenance, 'maintenance, stirling heat and power co-generation unit, 3kW electrical, wood pellet, future', CH, 'maintenance, stirling heat and power co-generation unit, 3kW electrical, wood pellet, future']

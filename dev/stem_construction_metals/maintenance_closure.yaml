@@ -1,0 +1,54 @@
+related_cases:
+  pem_electrolyzer_stack: [operation_bundled_stack]
+  soec_electrolyzer_stack: [operation_bundled_stack]
+  electrolyzer_drives: [operation_bundled_drives]
+  hydro_machinery: [hydro_machinery_steel]
+  solar_heat_fluid: [solar_heat_fluid_system, solar_heat_fluid_collector]
+  pellet_silo: [excluded_pellet_silo]
+  pellet_machinery: [excluded_pellet_machinery]
+  geothermal_wells: [geothermal_well]
+  standard_car_service: [routine_road_service, excluded_vehicle_maintenance, lifetime_routine_maintenance]
+  electric_car_service: [routine_road_service, road_dry_vessel]
+  van_service: [routine_road_service]
+  combustion_oil: [lifetime_routine_maintenance, excluded_vehicle_maintenance]
+  wind_condition_based: [wind_lubrication, wind_gearbox, wind_generator]
+  stationary_storage: [lfp_first_augmentation, lfp_original_pack_swap, lfp_supplemental_pack_swap]
+  gas_turbine_overhaul: [ccgt_hot_section, ocgt_duty_screen]
+  heat_pump_service: [residential_heat_pump_service, industrial_heat_pump_service, industrial_heat_pump_refill, industrial_heat_pump_lifetime_oil, small_heat_pump_compressor, small_absorption_heat_pump_service]
+  boiler_service: [vaillant_electrode, burner_nozzle, wood_service, wood_hydraulic_lines, wood_hydraulic_filter, pellets_service, industrial_combustion_burner_inspection]
+  electric_heat_service: [osby_filter_material, ctc_valve, hoiax_normal]
+  steam_plant_service: [waste_annual_outage, waste_grate_replacement, orc_chp_lubrication, orc_fluid_check]
+  biomass_gas_system_service: [farm_digester_inspection]
+
+findings:
+  pv_modules: 'Keep first-fit modules and the sourced inverter replacement. A cohort rate for early panel losses requires failure or breakage records and a module bill of materials matched to the technology mix.'
+  wind_condition_based: 'Annual lubrication and material quantities for V80 gearbox and generator are available. Matched refurbished versus new rates, fabrication, crane work, bearing and blade service, and dismantling quantities remain open. See MAINTENANCE_POWER_RESEARCH.md.'
+  stationary_storage: 'One-third augmentation and later same-capacity block swaps have a reconciled PNNL sensitivity. Confirm Swiss fleet discharge and temperature history, calendar aging, site specification, and power-conversion or cooling repairs for a design-specific estimate.'
+  gas_turbine_overhaul: 'Combined-cycle sources support the modeled hot section where the duty screen crosses 25,000 hours. The open-cycle comparison uses the SGT-400 early hot-gas-path interval only as a full-load-hours screen. Turbine family, starts, part refurbishment shares and repair quantities remain open.'
+  steam_plant_service: 'ORC oil and pooled incinerator grate steel have source-conserving splits. Zürich and Hamburg sources establish annual outage context and candidate tube and grate dimensions. Remaining outage scope needs tube metres, rebuilt lining area and thickness, rotating equipment data and actual outage work packages. See MAINTENANCE_THERMAL_RESEARCH.md.'
+  boiler_service: 'Available OEM comparators support selected inspection, valve, electrode, nozzle and hydraulic schedules. Fit, replacement mass and materials for burners, boiler tubes, filters, sensors and seals remain design-specific. Existing oil sludge and combustion residues stay in operation. See MAINTENANCE_THERMAL_RESEARCH.md.'
+  heat_pump_service: 'Industrial CLIC refrigerant and lifetime oil budgets, small Swiss compressor failure evidence and analogue inspections are separated. Industrial compressor and alloy recipes, component failure distributions and actual site visit or chemical cleaning volumes remain open.'
+  electric_heat_service: 'Use the Osby documented annual filter-mat sensitivity and CTC checks. The exact Høiax EPD assumes zero routine replacements. Conditional element, valve and other repair rates remain unknown. See MAINTENANCE_THERMAL_RESEARCH.md.'
+  standard_car_service: 'Use the CLIC lifetime quantity or Carculator mass-based rule and distribute by annual fleet mileage. Existing work retains the full maintenance module. OEM data identify individual service tasks but do not partition the old workshop materials into matched wear items. See MAINTENANCE_ROAD_RESEARCH.md.'
+  electric_car_service: 'Use the battery-excluded electric maintenance inventory with no combustion oil. Schedule a replacement dry vessel when the mapped 15-year tank limit precedes vehicle retirement. Repair rates for traction packs, stacks and auxiliaries remain open. See MAINTENANCE_ROAD_RESEARCH.md.'
+  van_service: 'Use the linked lifetime light commercial vehicle maintenance package and distribute by age and mileage. Gasoline-specific parts and tyre versus other materials allocation remain open. See MAINTENANCE_ROAD_RESEARCH.md.'
+  tires: 'Keep the replacement tyre material case separate until legacy tyre material and matching waste are explicitly subtracted. Source tyre size, retreading share and manufacturing are still needed for design-specific traffic comparisons.'
+  road_bus_bev_battery: 'One 399 kWh installed pack and its no-credit treatment are verified. A single modeled duty study supports age 11 as an analogue sensitivity, but the Swiss charging regime, measured fade and share of full-pack versus modular renewals are unavailable.'
+  chp_ccs_engine_service: 'The approved whole-plant construction proxy omits a separately specified capture powertrain. Confirm engine model and whether it inherits the uncaptured maintenance vector, then trace a separate solvent makeup and capture service inventory.'
+  hydropilot_media: 'PSI confirms the sulfur trap and Ru/AC reactor, and the regeneration study gives a process mechanism. Continuous pilot throughput to regeneration and losses during regeneration are open. Refined ruthenium is a tracked physical amount without a resolved background supplier.'
+  biomass_gas_system_service: 'The HZI 250 design uses amine scrubbing, so membrane intervals do not apply. OEM references confirm dehydration and feed cleaning but omit recurring charge and contamination. Separate manure-digester agitator and cover work from upgrader solvent and dryer work, and obtain components and renewal quantities for Swiss wood gasification.'
+  smr_catalysts: 'Timed spent-catalyst masses exist for all three beds. Fresh catalyst grades, supports, forming and their exact operating makeup boundary remain open. One mass of spent material does not identify the fresh alloy, oxide or support recipe.'
+  smr_psa: 'Use the matched dry-charge masses and the current ten-year spent-media clock as a sensitivity. Confirm industrial 5A pellet manufacture, commercial activated carbon grade and whether any carbon reactivation materials occur during service.'
+
+design_findings:
+  beccs: 'The 450 MW BIGCC first-build proxy and linked woody biomass operation supply no dated major-service exchanges for this design. Obtain an as-built turbine and gas-cleanup inventory plus installed CO₂ capture configuration. Steam and ORC analogues have incompatible components.'
+  biogas_boiler_industry: 'The Swiss biomethane heat route links the generic 10 kW gas boiler market. Review found no named maintenance in the mapped build or directly associated operation. Confirm the actual installed biomethane burner and rating before using an OEM parts bill.'
+  biogas_boiler_services: 'The Swiss biomethane heat route links the generic 10 kW gas boiler market. A natural-gas residential electrode case cannot establish service quantities for the actual biomethane burner. Obtain installed equipment and OEM service rates.'
+  biomethane: 'The nominated HZI 250 Nm³/h package is amine scrubbing, with documented equipment and no verified solvent-loss, reclamation or hardware replacement quantities. A membrane replacement interval is inapplicable. Obtain actual solvent, feed contaminants, dryer service and work records.'
+  ccgt_ccs: 'All 15 CCS cohorts stayed below the modeled hot-section threshold under available generation and capacity. Capture hardware is outside the mapped first-build asset, so its required solvent grade and duty, service parts, and overhaul quantities remain open.'
+  coal_home_space: 'The 5–15 kW briquette stove market does not identify a single manufacturer. Briquette-compatible stove manuals describe cleaning and condition-based wear. Match installed grate, baffle and chimney material and obtain actual replacement or sweep records before assigning demands.'
+  coal_industry: 'The 1–10 MW stoker proxy gives no site grate, refractory, fan or boiler-tube work records. Municipal waste grate bars and replacement quantities cannot be transferred to this coal firing design.'
+  gas_chp_ccs: 'The 100 MW conventional steam CHP proxy omits capture hardware. Do not transfer the 160 kW or 1 MW gas-engine overhaul. A capture configuration and a steam turbine service record would establish compatible materials and event years.'
+  hydrogen_boiler_industry: 'The heat route buys a generic 10 kW gas boiler and chimney. A hydrogen-qualified industrial burner, package size, service intervals and installed part masses are needed before defining consumables or spares.'
+  hydrogen_boiler_services: 'The heat route buys a generic boiler and chimney. The installed hydrogen burner, controls and purge or seal components have no verified service quantities in this representation.'
+  hydropilot: 'PSI HydroPilot separates sulfur capture and a Ru/C catalyst. Regeneration research reports a different treatment from simple replacement and no validated commercial trigger. Confirm pilot sulfur loading and recoverable catalyst life. No resolved scenario supplier for refined Ru is available in the first-fit ledger.'

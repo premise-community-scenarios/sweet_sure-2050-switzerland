@@ -12,8 +12,8 @@ regionalize:
     - name: carbon dioxide, captured at hydrogen production plant, pre, pipeline 200km, storage 1000m
       reference product: carbon dioxide, captured at hydrogen production plant, pre, pipeline 200km, storage 1000m
       exists in original database: True
-    - name: carbon dioxide, captured from atmosphere, with a solvent-based direct air capture system, 1MtCO2, with heat pump heat, and grid electricity
-      reference product: carbon dioxide, captured from atmosphere
+    - name: carbon dioxide, captured and stored, with a sorbent-based direct air capture system, 100ktCO2, with heat pump heat, and grid electricity
+      reference product: carbon dioxide, captured
       exists in original database: True
     - name: biomethane production, from biogas upgrading, using amine scrubbing
       reference product: biomethane, from biogas upgrading, using amine scrubbing
@@ -45,8 +45,8 @@ regionalize:
     - name: carbon monoxide, from RWGS, for Fischer Tropsch process, hydrogen from electrolysis
       reference product: carbon monoxide, from RWGS
       exists in original database: True
-    - name: carbon dioxide, captured from atmosphere, with a sorbent-based direct air capture system, 100ktCO2
-      reference product: carbon dioxide, captured from atmosphere
+    - name: carbon dioxide, captured and stored, with a sorbent-based direct air capture system, 100ktCO2
+      reference product: carbon dioxide, captured
       exists in original database: True
     - name: syngas, RWGS, Production, for Fischer Tropsch process, hydrogen from wood gasification, with CCS
       reference product: syngas, RWGS, Production
@@ -118,6 +118,12 @@ production pathways:
       mask: renewable energy products
     efficiency:
       - variable: Efficiency of power plants (electric)|Hydro|Pump storage
+        # Round-trip electricity efficiency: update the pumping input only.
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, high voltage
+            - market group for electricity, high voltage
 
   # originally, the scenario does not differentiate between nuclear technologies
   # we sub-split the volumes between Pressure And Water
@@ -181,7 +187,7 @@ production pathways:
       reference product: electricity, high voltage
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Gas|CHP Gas (for District Heating)
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Gas (for District Heating)
         absolute: True
 
   gas (fuel cell DH):
@@ -192,7 +198,7 @@ production pathways:
       reference product: electricity, high voltage
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Gas|CHP Fuel Cell Gas (for District Heating)
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Fuel Cell Gas (for District Heating)
         absolute: True
 
   gas (CHP industry):
@@ -226,7 +232,9 @@ production pathways:
       reference product: electricity, high voltage
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Gas|Industrial CHPs fuel cells (gas reformer)
+      # Original export references a fixed zero fuel cell. Recover the labelled
+      # STEM fuel input; retain the exported series separately for provenance.
+      - variable: Efficiency of power plants (electric)|Gas|Industrial CHPs fuel cells (gas reformer)|Recovered from STEM
         absolute: True
 
   gas (CHP single family):
@@ -307,6 +315,51 @@ production pathways:
       - variable: Efficiency of power plants (electric)|Gas|Services sectors CHPs fuel cells (gas reformer)
         absolute: True
 
+  # Electricity-only waste output is separate from allocated CHP output.
+  waste incineration, fossil (electricity only):
+    production volume:
+      variable: Electricity generation|Wastes|Non Renewable|Wastes Incineration (electric only)
+    ecoinvent alias:
+      name: electricity production, from incineration of plastic waste mixture, electricity only
+      reference product: electricity, from incineration of plastic waste mixture, electricity only
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of power plants (electric)|Wastes|Wastes Incineration (electric only)
+        absolute: True
+
+  waste incineration, fossil (electricity only, CCS):
+    production volume:
+      variable: Electricity generation|Wastes|Non Renewable|Wastes Incineration (electric only) CCS
+    ecoinvent alias:
+      name: electricity production, from incineration of plastic waste mixture, electricity only, post, pipeline 200km, storage 1000m
+      reference product: electricity, from incineration of plastic waste mixture, electricity only, with CCS
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of power plants (electric)|Wastes|Wastes Incineration (electric only) CCS
+        absolute: True
+
+  waste incineration, non-fossil (electricity only):
+    production volume:
+      variable: Electricity generation|Wastes|Renewable|Wastes Incineration (electric only)
+    ecoinvent alias:
+      name: electricity production, from incineration of biowaste, electricity only
+      reference product: electricity, from incineration of biowaste, electricity only
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of power plants (electric)|Wastes|Wastes Incineration (electric only)
+        absolute: True
+
+  waste incineration, non-fossil (electricity only, CCS):
+    production volume:
+      variable: Electricity generation|Wastes|Renewable|Wastes Incineration (electric only) CCS
+    ecoinvent alias:
+      name: electricity production, from incineration of biowaste, electricity only, post, pipeline 200km, storage 1000m
+      reference product: electricity, from incineration of biowaste, electricity only, with CCS
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of power plants (electric)|Wastes|Wastes Incineration (electric only) CCS
+        absolute: True
+
   waste incineration, fossil (CHP):
     production volume:
       variable: Electricity generation|Wastes|Non Renewable|CHP Wastes (for District Heating)
@@ -338,7 +391,7 @@ production pathways:
       reference product: electricity, from plastic waste mixture, municipal incineration, energy allocation
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Wastes|Wastes Incineration (electric only)
+      - variable: Efficiency of power plants (electric)|Wastes|CHP Wastes (for District Heating) CCS
         absolute: True
 
   waste incineration, fossil (industrial, CCS):
@@ -349,7 +402,7 @@ production pathways:
       reference product: electricity, from plastic waste mixture, municipal incineration, energy allocation
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Wastes|Industrial CHPs wastes
+      - variable: Efficiency of power plants (electric)|Wastes|Industrial CHPs wastes CCS
         absolute: True
 
   waste incineration, non-fossil (CHP):
@@ -382,7 +435,7 @@ production pathways:
       reference product: electricity, from biowaste, municipal incineration, energy allocation
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Wastes|CHP Wastes (for District Heating)
+      - variable: Efficiency of power plants (electric)|Wastes|CHP Wastes (for District Heating) CCS
         absolute: True
 
   waste incineration, non-fossil (industrial, CCS):
@@ -393,53 +446,53 @@ production pathways:
       reference product: electricity, from biowaste, municipal incineration, energy allocation
       exists in original database: True
     efficiency:
-      - variable: Efficiency of power plants (electric)|Wastes|Industrial CHPs wastes
+      - variable: Efficiency of power plants (electric)|Wastes|Industrial CHPs wastes CCS
         absolute: True
 
+  # IEA PVPS Task 12 (2026), supplied by premise's lci-PV-2026*.xlsx.
+  # No Swiss utility-scale mix is supplied: use the 10 MWp silicon reference
+  # system at 1000 kWh/kWp/year and regionalize it to CH. Retain its at-plant
+  # reference product; do not infer a voltage level or add distribution losses.
   pv (large scale):
     production volume:
       variable: Electricity generation|Solar|Solar PV (large scale)
     ecoinvent alias:
-      name: electricity production, from photovoltaic panels
-      reference product: electricity, low voltage
+      name: electricity production, photovoltaic, 10 mwp ground-mounted, single-crystalline silicon, panel, mounted, annual yield 1000 kwh/kwp
+      reference product: electricity, photovoltaic, at plant
       exists in original database: True
-      mask: renewable energy products
+      regionalize: True
 
   pv (industry):
     production volume:
       variable: Electricity generation|Solar|Solar PV (Industry)
     ecoinvent alias:
-      name: electricity production, from photovoltaic panels
-      reference product: electricity, low voltage
+      name: electricity production, photovoltaic, commercial
+      reference product: electricity, medium voltage
       exists in original database: True
-      mask: renewable energy products
 
   pv (services):
     production volume:
       variable: Electricity generation|Solar|Solar PV (Services)
     ecoinvent alias:
-      name: electricity production, from photovoltaic panels
-      reference product: electricity, low voltage
+      name: electricity production, photovoltaic, commercial
+      reference product: electricity, medium voltage
       exists in original database: True
-      mask: renewable energy products
 
   pv residential (multi family):
     production volume:
       variable: Electricity generation|Solar|Solar PV (Residential multi family)
     ecoinvent alias:
-      name: electricity production, from photovoltaic panels
+      name: electricity production, photovoltaic, residential
       reference product: electricity, low voltage
       exists in original database: True
-      mask: renewable energy products
 
   pv residential (single family):
     production volume:
       variable: Electricity generation|Solar|Solar PV (Residential single family)
     ecoinvent alias:
-      name: electricity production, from photovoltaic panels
+      name: electricity production, photovoltaic, residential
       reference product: electricity, low voltage
       exists in original database: True
-      mask: renewable energy products
 
   wind:
     production volume:
@@ -486,15 +539,26 @@ production pathways:
 
   biomass (DH):
     production volume:
-      variable: Electricity generation|Wood|CHP Wood (for District Heating)
+      variable: Electricity generation|Wood|CHP Wood (for District Heating)|CHP only
     ecoinvent alias:
       name: heat and power co-generation, wood chips, 6667 kW, state-of-the-art 2014
       reference product: electricity, high voltage
       exists in original database: True
       mask: renewable energy products
     efficiency:
-      - variable: Efficiency of power plants (electric)|Wood|CHP Wood (for District Heating)
+      - variable: Efficiency of power plants (electric)|Wood|CHP Wood (for District Heating)|CHP only
         absolute: True
+        # Explicit electrical-efficiency limits; fractions, not percentages.
+        bounds: {min: 0.05, max: 0.30}
+        heat pathway: DH_CHP_wood
+
+  electricity, wood biogas coproduct:
+    production volume:
+      variable: Electricity from domestic biogas production|Wood|Gasification
+    ecoinvent alias:
+      name: electricity production, from wood-to-biogas, STEM coproduct allocation
+      reference product: electricity, high voltage
+      exists in original database: True
 
   biomass (CHP):
     production volume:
@@ -507,12 +571,15 @@ production pathways:
     efficiency:
       - variable: Efficiency of power plants (electric)|Wood|Industrial CHPs wood
         absolute: True
+        # Explicit electrical-efficiency limits; fractions, not percentages.
+        bounds: {min: 0.05, max: 0.30}
 
   biomass (CCS, BECCS):
     production volume:
       variable: Electricity generation|Wood|Biomass with CCS (BECCS)
     ecoinvent alias:
-      name: electricity production, at biomass-fired IGCC power plant, pre, pipeline 200km, storage 1000m
+      # Available lci-BIGCC inventory; post-combustion proxy approved 2026-09-28.
+      name: electricity production, at biomass-fired IGCC power plant, post, pipeline 200km, storage 1000m
       reference product: electricity, high voltage
       exists in original database: True
       regionalize: True
@@ -530,6 +597,8 @@ production pathways:
     efficiency:
       - variable: Efficiency of power plants (electric)|Wood|Industrial CHPs wood (CCS)
         absolute: True
+        # Explicit electrical-efficiency limits; fractions, not percentages.
+        bounds: {min: 0.05, max: 0.30}
 
   battery (large):
     production volume:
@@ -541,6 +610,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Battery storage large size centralised
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (medium):
     production volume:
@@ -552,6 +626,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Battery storage medium size centralised
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (industry):
     production volume:
@@ -563,6 +642,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in industry
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (services):
     production volume:
@@ -574,6 +658,11 @@ production pathways:
       regionalize: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in Services sector
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (single family):
     production volume:
@@ -584,6 +673,11 @@ production pathways:
       exists in original database: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in residential single family houses
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   battery (multi family):
     production volume:
@@ -594,6 +688,11 @@ production pathways:
       exists in original database: True
     efficiency:
       - variable: Efficiency of power plants (electric)|Electricity storage (non hydro)|Batteries in residential multi-family houses
+        absolute: true
+        includes:
+          technosphere:
+            - market for electricity, low voltage
+            - market group for electricity, low voltage
 
   CAES:
     production volume:
@@ -686,12 +785,20 @@ production pathways:
 
   biomethane (domestic):
     production volume:
-      variable: Domestic biogas production
+      variable: Domestic biogas production|Excluding wood gasification without CCS
     ecoinvent alias:
       name: market for biomethane, high pressure
       reference product: biomethane, high pressure
       exists in original database: True
       mask: vehicle grade
+
+  biomethane, wood gasification (domestic):
+    production volume:
+      variable: Domestic biogas production|Wood|Gasification
+    ecoinvent alias:
+      name: biomethane production, from wood gasification, STEM coproduct allocation
+      reference product: biomethane, high pressure
+      exists in original database: True
 
   synthetic natural gas (domestic):
     production volume:
@@ -736,9 +843,10 @@ production pathways:
     production volume:
       variable: Imports|Oil|Fossil liquids|Light fuel oil
     ecoinvent alias:
-      name: light fuel oil, import from Europe
+      name: light fuel oil, import from Europe without Switzerland
       reference product: light fuel oil
       exists in original database: True
+
 
   heavy fuel oil:
     production volume:
@@ -777,18 +885,17 @@ production pathways:
     production volume:
       variable: Primary Energy Consumption|Wood|Wood from Forest (hard wood)
     ecoinvent alias:
-      name: market for wood chips, wet, measured as dry mass
-      reference product: wood chips, wet, measured as dry mass
+      name: market for wood chips, green, measured as dry mass
+      reference product: wood chips, green, measured as dry mass
       exists in original database: True
 
   biodiesel, wood, FT (domestic):
     production volume:
       variable: Domestic biodiesel production|Wood|Fischer Tropsch
     ecoinvent alias:
-      name: diesel production, synthetic, Fischer Tropsch process, hydrogen from wood gasification, energy allocation
+      name: diesel production, from wood, STEM coproduct allocation
       reference product: diesel, synthetic
       exists in original database: True
-      regionalize: True
 
   biodiesel, wood, FT w CCS (domestic):
     production volume:
@@ -805,8 +912,7 @@ production pathways:
     ecoinvent alias:
       name: biodiesel production, via transesterification, from used cooking oil, energy allocation
       reference product: biodiesel, from cooking oil
-      exists in original database: False
-      new dataset: True
+      exists in original database: True
 
   synthetic diesel (domestic):
     production volume:
@@ -838,7 +944,7 @@ production pathways:
     production volume:
       variable: Imports|Oil|Fossil liquids|Motor Gasoline
     ecoinvent alias:
-      name: petrol, low-sulfur, import from Europe
+      name: petrol, low-sulfur, import from Europe without Switzerland
       reference product: petrol, low-sulfur
       exists in original database: True
 
@@ -910,9 +1016,8 @@ production pathways:
     ecoinvent alias:
       name: market for hydrogen, gaseous, low pressure
       reference product: hydrogen, gaseous, low pressure
-      exists in original database: False
+      exists in original database: True
       mask: period
-      new dataset: True
 
   hydrogen, PEM, small (domestic):
     production volume:
@@ -1003,11 +1108,25 @@ production pathways:
 
   DH_CHP_gas:
     production volume:
-      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas
+      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas|CHP Gas (for District Heating)
     ecoinvent alias:
       name: heat and power co-generation, natural gas, 160kW electrical, Jakobsberg
       reference product: heat, central or small-scale, natural gas, Jakobsberg
       exists in original database: True
+    efficiency:
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Gas (for District Heating)
+        absolute: True
+
+  DH_CHP_gas_fuel_cell:
+    production volume:
+      variable: Heat generation from CHPs and heat plants|District heating|CHP|Gas|CHP Fuel Cell Gas (for District Heating)
+    ecoinvent alias:
+      name: heat and power co-generation, natural gas, 160kW electrical, Jakobsberg
+      reference product: heat, central or small-scale, natural gas, Jakobsberg
+      exists in original database: True
+    efficiency:
+      - variable: Efficiency of CHP (useful output)|Gas|CHP Fuel Cell Gas (for District Heating)
+        absolute: True
 
   DH_CHP_renew_waste:
     production volume:
@@ -1043,11 +1162,27 @@ production pathways:
 
   DH_CHP_wood:
     production volume:
-      variable: Heat generation from CHPs and heat plants|District heating|CHP|Wood|CHP Wood (for District Heating)
+      variable: Heat generation from CHPs and heat plants|District heating|CHP|Wood|CHP Wood (for District Heating)|CHP only
     ecoinvent alias:
       name: heat and power co-generation, wood chips, 6667 kW, state-of-the-art 2014
       reference product: heat, district or industrial, other than natural gas
       mask: renewable
+      exists in original database: True
+
+  DH_biodiesel_wood_coproduct:
+    production volume:
+      variable: Heat from domestic biodiesel production|Wood|Fischer Tropsch
+    ecoinvent alias:
+      name: heat production, from wood-to-biodiesel, STEM coproduct allocation
+      reference product: heat, district or industrial, other than natural gas
+      exists in original database: True
+
+  DH_biogas_wood_coproduct:
+    production volume:
+      variable: Heat from domestic biogas production|Wood|Gasification
+    ecoinvent alias:
+      name: heat production, from wood-to-biogas, STEM coproduct allocation
+      reference product: heat, district or industrial, other than natural gas
       exists in original database: True
 
   DH_CHP_hydrogen:
@@ -1328,7 +1463,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in Services sectors|Electricity|Electric boiler
     ecoinvent alias:
-      name: electricity, used in industrial electric boiler
+      name: electricity, used in services electric boiler
       reference product: electricity, low voltage
       exists in original database: True
 
@@ -1344,7 +1479,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in Services sectors|Electricity|Other electric appliances
     ecoinvent alias:
-      name: electricity, used in industrial electric processes
+      name: electricity, used in services electric appliances
       reference product: electricity, low voltage
       exists in original database: True
 
@@ -1371,6 +1506,7 @@ production pathways:
       name: heat production, biomethane, at boiler condensing modulating <100kW
       reference product: heat, central or small-scale, biomethane
       exists in original database: True
+      regionalize: True
 
   FE_services_CHP_gas:
     production volume:
@@ -1473,7 +1609,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in Residential sector|Electricity|Water heating|Electric boiler
     ecoinvent alias:
-      name: electricity, used in residential electric boiler
+      name: electricity, used in residential electric water heater
       reference product: electricity, low voltage
       exists in original database: True
 
@@ -1524,6 +1660,7 @@ production pathways:
       name: natural gas, burned in residential natural gas boiler <100kW
       reference product: heat
       exists in original database: True
+      regionalize: True
 
   FE_residential_water_heating_gas:
     production volume:
@@ -1540,6 +1677,7 @@ production pathways:
       name: natural gas, burned in residential natural gas boiler <100kW
       reference product: heat
       exists in original database: True
+      regionalize: True
 
   FE_residential_space_heating_coal:
     production volume:
@@ -1738,7 +1876,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in coaches|Hydrogen
     ecoinvent alias:
-      name: hydrogen, used in single deck coach or urban bus
+      name: hydrogen, used in dedicated coach
       reference product: heat
       exists in original database: True
 
@@ -1746,7 +1884,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in coaches|Motor Diesel
     ecoinvent alias:
-      name: diesel, burned in single deck coach or urban bus
+      name: diesel, burned in dedicated coach
       reference product: heat
       exists in original database: True
 
@@ -1754,7 +1892,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in coaches|Motor Gas
     ecoinvent alias:
-      name: compressed gas, burned in single deck coach or urban bus
+      name: compressed gas, burned in dedicated coach
       reference product: heat
       exists in original database: True
 
@@ -1802,7 +1940,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in light duty vehicles|Motor Diesel
     ecoinvent alias:
-      name: diesel, burned in passenger car vehicle
+      name: diesel, burned in light duty vehicle
       reference product: heat
       exists in original database: True
 
@@ -1810,7 +1948,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in light duty vehicles|Motor Gasoline
     ecoinvent alias:
-      name: petrol, burned in passenger car vehicle
+      name: petrol, burned in light duty vehicle
       reference product: heat
       exists in original database: True
 
@@ -1818,7 +1956,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in light duty vehicles|Electricity
     ecoinvent alias:
-      name: electricity, used in passenger car vehicle
+      name: electricity, used in light duty vehicle
       reference product: electricity, low voltage
       exists in original database: True
 
@@ -1826,7 +1964,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in light duty vehicles|Hydrogen
     ecoinvent alias:
-      name: hydrogen, used in passenger car vehicle
+      name: hydrogen, used in light duty vehicle
       reference product: heat
       exists in original database: True
 
@@ -1834,7 +1972,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in light duty vehicles|Motor Gas
     ecoinvent alias:
-      name: compressed gas, burned in passenger car vehicle
+      name: compressed gas, burned in light duty vehicle
       reference product: heat
       exists in original database: True
 
@@ -1850,7 +1988,7 @@ production pathways:
     production volume:
       variable: Fuel consumption in heavy duty vehicles|Motor Gasoline
     ecoinvent alias:
-      name: petrol, burned in passenger car vehicle
+      name: petrol, burned in heavy duty vehicle
       reference product: heat
       exists in original database: True
 
@@ -1878,6 +2016,38 @@ production pathways:
       reference product: heat
       exists in original database: True
 
+  FE_passenger_rail_electricity:
+    production volume:
+      variable: Fuel consumption in other transport|Electricity|Passenger electric rail
+    ecoinvent alias:
+      name: electricity, used in passenger train
+      reference product: electricity, high voltage
+      exists in original database: True
+
+  FE_freight_rail_electricity:
+    production volume:
+      variable: Fuel consumption in other transport|Electricity|Freight electric rail
+    ecoinvent alias:
+      name: electricity, used in freight train
+      reference product: electricity, high voltage
+      exists in original database: True
+
+  FE_passenger_rail_hydrogen:
+    production volume:
+      variable: Fuel consumption in other transport|Hydrogen|Passenger hydrogen rail
+    ecoinvent alias:
+      name: hydrogen, used in a fuel cell in a passenger train
+      reference product: heat
+      exists in original database: True
+
+  FE_freight_rail_hydrogen:
+    production volume:
+      variable: Fuel consumption in other transport|Hydrogen|Freight hydrogen rail
+    ecoinvent alias:
+      name: hydrogen, used in a fuel cell in a freight train
+      reference product: heat
+      exists in original database: True
+
 
   FE_other_transport_gasoline:
     production volume:
@@ -1897,7 +2067,7 @@ production pathways:
 
   FE_other_transport_electric:
     production volume:
-      variable: Fuel consumption in other transport|Electricity
+      variable: Fuel consumption in other transport|Electricity|Other electric transport
     ecoinvent alias:
       name: electricity, used in passenger car vehicle
       reference product: electricity, low voltage
@@ -1905,7 +2075,7 @@ production pathways:
 
   FE_other_transport_hydrogen:
     production volume:
-      variable: Fuel consumption in other transport|Hydrogen
+      variable: Fuel consumption in other transport|Hydrogen|Other hydrogen transport
     ecoinvent alias:
       name: hydrogen, used in passenger car vehicle
       reference product: heat
@@ -1945,23 +2115,23 @@ markets:
       - synthetic natural gas (import)
       - biomethane (import)
       - biomethane (domestic)
+      - biomethane, wood gasification (domestic)
       - synthetic natural gas (domestic)
 
     replaces:
       - name: market for natural gas, high pressure
         product: natural gas, high pressure
-        location: CH
 
       - name: market for natural gas, high pressure, vehicle grade
         product: natural gas, high pressure, vehicle grade
-        location: CH
 
       - name: market for natural gas, low pressure
         product: natural gas, low pressure
-        location: CH
 
     replaces in:
       - location: CH
+        excludes:
+          name: natural gas, high pressure, import from DE
 
     is fuel:
       natural gas (import):
@@ -1979,6 +2149,9 @@ markets:
       biomethane (domestic):
         Carbon dioxide, fossil: 0.0
         Carbon dioxide, non-fossil: 1.944
+      biomethane, wood gasification (domestic):
+        Carbon dioxide, fossil: 0.0
+        Carbon dioxide, non-fossil: 1.944
       synthetic natural gas (domestic):
         Carbon dioxide, fossil: 0.0
         Carbon dioxide, non-fossil: 1.944
@@ -1990,11 +2163,11 @@ markets:
       - light_fuel_oil
 
     add:
-      - name: market for transport, freight train
-        reference product: transport, freight train
+      - name: market for transport, freight, train, fleet average
+        reference product: transport, freight, train, fleet average
         amount: 0.0336
       - name: market for transport, freight, lorry, unspecified
-        reference product: transport, freight, lorry, unspecified
+        reference product: transport, freight, lorry, diesel, unspecified
         amount: 0.0326
       - name: market for electricity, low voltage
         reference product: electricity, low voltage
@@ -2060,11 +2233,11 @@ markets:
       - name: market for tap water
         reference product: tap water
         amount: 0.000689
-      - name: market for transport, freight train
-        reference product: transport, freight train
+      - name: market for transport, freight, train, fleet average
+        reference product: transport, freight, train, fleet average
         amount: 0.0336
       - name: market for transport, freight, lorry, unspecified
-        reference product: transport, freight, lorry, unspecified
+        reference product: transport, freight, lorry, diesel, unspecified
         amount: 0.0326
       - name: treatment of wastewater, average, wastewater treatment
         reference product: wastewater, average
@@ -2094,8 +2267,8 @@ markets:
       - wood (forest)
 
     replaces:
-      - name: market for wood chips, wet, measured as dry mass
-        product: wood chips, wet, measured as dry mass
+      - name: market for wood chips, green, measured as dry mass
+        product: wood chips, green, measured as dry mass
         location: CH
       - name: market for wood chips, dry, measured as dry mass
         product: wood chips, dry, measured as dry mass
@@ -2147,11 +2320,11 @@ markets:
       - name: market for tap water
         reference product: tap water
         amount: 0.000689
-      - name: market for transport, freight train
-        reference product: transport, freight train
+      - name: market for transport, freight, train, fleet average
+        reference product: transport, freight, train, fleet average
         amount: 0.0336
       - name: market for transport, freight, lorry, unspecified
-        reference product: transport, freight, lorry, unspecified
+        reference product: transport, freight, lorry, diesel, unspecified
         amount: 0.0326
       - name: market for electricity, low voltage
         reference product: electricity, low voltage
@@ -2228,11 +2401,11 @@ markets:
       - name: market for tap water
         reference product: tap water
         amount: 0.000689
-      - name: market for transport, freight train
-        reference product: transport, freight train
+      - name: market for transport, freight, train, fleet average
+        reference product: transport, freight, train, fleet average
         amount: 0.0336
       - name: market for transport, freight, lorry, unspecified
-        reference product: transport, freight, lorry, unspecified
+        reference product: transport, freight, lorry, diesel, unspecified
         amount: 0.0326
       - name: market for electricity, low voltage
         reference product: electricity, low voltage
@@ -2299,11 +2472,11 @@ markets:
       - name: market for tap water
         reference product: tap water
         amount: 0.000689
-      - name: market for transport, freight train
-        reference product: transport, freight train
+      - name: market for transport, freight, train, fleet average
+        reference product: transport, freight, train, fleet average
         amount: 0.0336
       - name: market for transport, freight, lorry, unspecified
-        reference product: transport, freight, lorry, unspecified
+        reference product: transport, freight, lorry, diesel, unspecified
         amount: 0.0326
       - name: market for electricity, low voltage
         reference product: electricity, low voltage
@@ -2409,6 +2582,10 @@ markets:
       - biogas (services CHP)
       - gas (services CHP)
       - gas (services CHP fuel cell)
+      - waste incineration, fossil (electricity only)
+      - waste incineration, fossil (electricity only, CCS)
+      - waste incineration, non-fossil (electricity only)
+      - waste incineration, non-fossil (electricity only, CCS)
       - waste incineration, fossil (CHP)
       - waste incineration, fossil (industrial)
       - waste incineration, fossil (CHP, CCS)
@@ -2428,6 +2605,7 @@ markets:
       - hydrogen fuel cell (industrial CHP)
       - hydrogen fuel cell (services CHP)
       - biomass (DH)
+      - electricity, wood biogas coproduct
       - biomass (CHP)
       - biomass (CCS, BECCS)
       - biomass (CCS, industrial)
@@ -2554,11 +2732,14 @@ markets:
     includes:
       - DH_CHP_oil
       - DH_CHP_gas
+      - DH_CHP_gas_fuel_cell
       - DH_CHP_renew_waste
       - DH_CHP_renew_waste_CCS
       - DH_CHP_fossil_waste
       - DH_CHP_fossil_waste_CCS
       - DH_CHP_wood
+      - DH_biodiesel_wood_coproduct
+      - DH_biogas_wood_coproduct
       - DH_CHP_hydrogen
       - DH_gas
       - DH_nuclear

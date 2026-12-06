@@ -1,0 +1,16 @@
+vehicle_equipment: 'passenger car, (?:battery electric|plugin gasoline hybrid), .*'
+baseline_chemistry: NMC622
+defaults:
+  NMC622: taycan
+  LFP: byd_tang
+  NMC811: model_y
+  NCA: model_s
+# Rest-of-pack records from Glans et al., DOI 10.1016/j.resconrec.2026.109203.
+# The archive identities are versioned and expressed per nominal kWh.
+designs:
+  taycan: battery-pack-component-production-excluding-cells-porsche-taycan-2020-nmc622-chemistry
+  byd_tang: battery-pack-component-production-excluding-cells-byd-tang-2021-lfp-chemistry
+  model_y: battery-pack-component-production-excluding-cells-tesla-model-y-awd-2022-nmc811-chemistry
+  model_s: battery-pack-component-production-excluding-cells-tesla-model-s-2021-nca-chemistry
+  eqs: battery-pack-component-production-excluding-cells-mercedes-eqs-2021-nmc811-chemistry
+retained_assembly_products: [metal working factory]

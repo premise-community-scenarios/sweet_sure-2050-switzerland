@@ -1,0 +1,46 @@
+sources:
+  glider: https://zenodo.org/records/19493413
+  glider_sheet_yield: https://www.repository.cam.ac.uk/items/b7fb0a98-4a73-4f16-bb53-23c88a189c0c
+  hydro: https://www.mdpi.com/1996-1073/19/15/3501#app1-energies-19-03501
+  boiler_rating: https://professional.vaillant.co.uk/for-installers/products/ecotec-plus-610-615-620-625-630-635-154880.html
+  boiler_composition: https://www.greenbooklive.com/pdfdocs/en15804epd/BREGENEPD000750.pdf#page=3
+  battery_controls: https://clic.psi.ch/datasets/battery-monitoring-and-central-control-system-production-lithium-ion-lfp/versions/1.0.0/
+  storage_rack: https://restservice.epri.com/publicdownload/000000003002023651/0/Product#page=43
+hydro:
+  copper_kg_per_kwe: 0.21
+  life: {river: 40, reservoir: 80}
+boiler:
+  reference_kWth: 10.6
+  dry_mass_kg: 34
+  # Published range midpoints except for steel and the residual, adjusted within
+  # their published ranges to close the mass balance. Copper/brass split is a proxy.
+  composition:
+    steel, low-alloyed, hot rolled: 0.50
+    steel, chromium steel 18/8, hot rolled: 0.15
+    copper, cathode: 0.09
+    brass: 0.09
+    aluminium, cast alloy: 0.065
+    polypropylene, granulate: 0.015
+    polyurethane, rigid foam: 0.015
+    electronics, for control units: 0.02
+    glass fibre: 0.055
+battery:
+  central_kWh_per_controller: 82.5
+  residential_kWh_per_controller: 14.4
+  module_and_interface_reference_kWh: 23.5
+  # CLIC module and auxiliary-interface rows. Module casing is separate.
+  old_electronics:
+    - battery management system, for Li-ion battery
+    - electronic component, passive, unspecified
+  control_set: battery monitoring and central control system production, lithium-ion, lfp
+glider:
+  source_year: 2025
+  stamped_sheet_yield: 0.56
+  stamped_components: [elvBIW, elvClosures]
+  components: [elvBIW, elvBrakes, elvChassis, elvClosures, elvSteering, elvTrim, elvWheels]
+  grades:
+    steel, low-alloyed, hot rolled: [calmildSteel, calHSS, calAHSS, calUHSS, calAHSS_DualPhase, calalloySteel]
+    steel, chromium steel 18/8, hot rolled: [calstainlessSteel]
+    cast iron: [calcastIron]
+    aluminium, wrought alloy: [calAl_5xxx, calAl_6xxx, calAl_7xxx]
+    aluminium, cast alloy: [calcastAluminiumAlSiCu, calcastAluminiumAlSiMg]

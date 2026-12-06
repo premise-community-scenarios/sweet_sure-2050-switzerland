@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU critical raw materials · SWEET-SURE</title>
+<style>
+:root {font-family:system-ui,sans-serif;color:#173537;background:#f2f7f6}
+body {max-width:80rem;margin:auto;padding:1.4rem}
+nav, .controls {display:flex;gap:0.8rem;flex-wrap:wrap}
+nav a, .downloads a {color:#0d5a53;padding:.35rem}
+nav a[aria-current] {font-weight:750}
+.controls label {display:grid;gap:.25rem;font-weight:650}
+select {padding:.4rem;border:1px solid #69928c;border-radius:.35rem;background:#fff}
+section {background:white;border:1px solid #a9c3bf;border-radius:.7rem;padding:1rem;margin-top:1rem}
+p {max-width:85ch}
+table {width:100%;border-collapse:collapse;font-size:.91rem;margin-top:.8rem}
+th,td {text-align:left;border-bottom:1px solid #d3e0de;padding:.46rem;vertical-align:top}
+.scroll {overflow:auto}
+#plot {min-height:360px}
+.explanation {color:#426361}
+</style>
+</head>
+<body>
+<nav aria-label="Dashboard views">
+<a href="index.html">Capacity additions</a>
+<a href="lifecycle_comparison.html">Compare lifecycle scores</a>
+<a href="lifecycle_scores.html">Detailed pivot</a>
+<a href="component_sensitivities.html">Component sensitivities</a>
+<a href="eu_crms.html" aria-current="page">EU critical raw materials</a>
+</nav>
+<h1>EU critical raw materials</h1>
+<p>Asset construction, maintenance and retirement in SPS1–SPS4. Product purchases, contained elements and primary extraction use different boundaries. Do not add them together. These are upstream quantities for modeled Swiss assets, not national consumption estimates.</p>
+<section aria-label="Compare scenarios">
+<div class="controls">
+<label>Material <select id="material"></select></label>
+<label>Measure <select id="series"></select></label>
+<label>Years <select id="period"><option value="base">2025–2050</option><option value="later">After 2050</option></select></label>
+<label>View <select id="view-mode"><option value="annual">Annual</option><option value="cumulative">Cumulative</option></select></label>
+</div>
+<p id="note" class="explanation" aria-live="polite"></p>
+<div id="plot" role="img" aria-label="Material comparison for four scenarios"></div>
+<div class="scroll"><table>
+<thead><tr><th>Scenario</th><th>2025–2050</th><th>Difference from SPS4</th><th>After 2050</th><th>Undated</th><th>Coverage</th></tr></thead>
+<tbody id="comparison"></tbody>
+</table></div>
+</section>
+<section aria-label="Coverage register">
+<h2>Coverage register</h2>
+<p>All 34 EU entries and 51 members. A dash means no result was reported. Exact zero and gram-scale background traces are different. The register shows evidence and limitations by measure.</p>
+<div class="downloads">
+<a href="eu_crm_coverage.csv" download>Full coverage CSV</a>
+<a href="eu_crm_annual.csv" download>Annual and phase scores CSV</a>
+<a href="eu_crm_before_after.csv" download>Before and after CSV</a>
+</div>
+<label>Coverage filter <select id="coverage"><option>All statuses</option></select></label>
+<div class="scroll"><table>
+<thead><tr><th>EU entry</th><th>Material</th><th>Measure</th><th>Boundary</th><th>SPS4</th><th>Status</th><th>Interpretation</th></tr></thead>
+<tbody id="register"></tbody>
+</table></div>
+</section>
+<script id="crm-data" type="application/json">__CRM_DATA__</script>
+<script src="__SHARED_PLOTLY_URL__"></script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById('crm-data').textContent);
+const byId = id => document.getElementById(id);
+const material = byId('material'), series = byId('series'), period = byId('period');
+const scenarioNames = ['SPS1','SPS2','SPS3','SPS4'];
+const colors = ['#0e68aa','#c46300','#963380','#107642'];
+const fmt = new Intl.NumberFormat('en', {maximumSignificantDigits: 5});
+function option(select, label) { select.add(new Option(label, label)); }
+function row(node, cells) {
+  const tr = node.insertRow();
+  cells.forEach(value => {tr.insertCell().textContent = value;});
+}
+function mass(value) {
+  if (value == null) return '—';
+  if (value === 0) return '0 kg';
+  return Math.abs(value) < 1 ? fmt.format(1000*value) + ' g' : fmt.format(value) + ' kg';
+}
+function sum(rows) { return rows.length ? rows.reduce((a,b) => a+b.kg, 0) : null; }
+const byMaterial = new Map();
+for (const r of data.rows) {
+  if (!byMaterial.has(r.material)) byMaterial.set(r.material, []);
+  byMaterial.get(r.material).push(r);
+}
+for (const item of Array.from(byMaterial.keys()).sort()) {
+  const labels = {Barium:'Baryte / Barium', Graphite:'Graphite (natural and synthetic)'};
+  material.add(new Option(labels[item] || item,item));
+}
+material.value = 'Ruthenium';
+for (const status of Array.from(new Set(data.rows.map(r => r.status))).sort()) option(byId('coverage'),status);
+function selectSeries() {
+  series.replaceChildren();
+  for (const item of new Set(byMaterial.get(material.value).map(r => r.series))) option(series,item);
+  if (material.value === 'Ruthenium') series.value = 'HydroPilot first-fill refined Ru';
+  draw();
+}
+function draw() {
+  const reference = byMaterial.get(material.value).filter(r => r.series === series.value);
+  const matching = data.chart.filter(r => r.material === material.value && r.series === series.value);
+  const after = period.value === 'later';
+  const plotRows = matching.filter(r => r.year !== null && (after ? r.year > 2050 : r.year >= 2025 && r.year <= 2050));
+  const location = byId('plot');
+  byId('note').textContent = reference[0]?.note || '';
+  const node = byId('comparison');
+  node.replaceChildren();
+  const ref = reference.find(r => r.scenario === 'SPS4')?.after_kg ?? null;
+  for (const name of scenarioNames) {
+    const entry = reference.find(r => r.scenario === name);
+    const current = entry?.after_kg ?? null;
+    row(node, [name, mass(current), mass(ref === null || current === null ? null : current-ref),
+      mass(sum(matching.filter(r=>r.scenario===name && r.year > 2050))),
+      mass(sum(matching.filter(r=>r.scenario===name && r.year === null))),
+      entry?.status || 'unreported data']);
+  }
+  if (!plotRows.length) {
+    Plotly.purge(location);
+    location.hidden = true;
+    return;
+  }
+  location.hidden = false;
+  const years = [...new Set(plotRows.map(r => r.year))].sort((a,b)=>a-b);
+  const curves = scenarioNames.map((name,i) => {
+    const values = new Map(plotRows.filter(r=>r.scenario===name).map(r=>[r.year,r.kg]));
+    let running = 0;
+    return {x:years, y:years.map(year=>{
+      const v = values.get(year);
+      if (v == null && !values.size) return null;
+      return byId('view-mode').value === 'cumulative' ? running += (v ?? 0) : (v ?? 0);
+    }), type:'scatter', mode:'lines', name: name + (name==='SPS4'?' · reference':''), line:{color:colors[i],width:3}};
+  });
+  const useGrams = curves.some(t=>t.y.some(x=>x && Math.abs(x)<1)) &&
+    curves.every(t=>t.y.every(x=>x===null || Math.abs(x)<1));
+  if (useGrams) curves.forEach(t=>t.y=t.y.map(x=>x===null?null:x*1000));
+  Plotly.react(location,curves,{margin:{t:16,r:28,b:48,l:75}, xaxis:{title:{text:'Event year'},dtick:5},
+    yaxis:{title:{text:useGrams?'g':'kg'}}, legend:{orientation:'h'}},{responsive:true,displaylogo:false});
+}
+function drawRegister() {
+  const selected = byId('coverage').value, output=byId('register');
+  output.replaceChildren();
+  for (const r of data.rows.filter(r=>r.scenario==='SPS4' && (selected==='All statuses'||r.status===selected))) {
+    row(output,[r.eu_crm,r.material,r.series,r.boundary,mass(r.after_kg),r.status,r.note]);
+  }
+}
+material.addEventListener('change',selectSeries);
+for (const item of [series,period,byId('view-mode')]) item.addEventListener('change',draw);
+byId('coverage').addEventListener('change',drawRegister);
+selectSeries();
+drawRegister();
+</script>
+</body>
+</html>
